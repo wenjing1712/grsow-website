@@ -1,0 +1,105 @@
+---
+import SectionHead from '~/components/SectionHead.astro';
+import { site } from '~/content/site';
+
+const { about } = site;
+---
+
+<section class="section" id="about" data-nav-section>
+  <div class="container">
+    <SectionHead title={about.title} lead={about.lead} />
+
+    <div class="about__rows hairline-list">
+      {
+        about.glyphs.map((glyph) => (
+          <article class="about__row">
+            {/* 字形本身是装饰，名称里已包含同一个字，对读屏器隐藏避免重复朗读 */}
+            <span class:list={['about__glyph', 't-display', glyph.soil && 'about__glyph--soil']} aria-hidden="true">
+              {glyph.char}
+            </span>
+            <div class="about__text">
+              <h3 class="t-display">{glyph.name}</h3>
+              <p>{glyph.text}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="about__manifesto">
+      {about.manifesto.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__row {
+    display: grid;
+    grid-template-columns: minmax(9rem, 17rem) 1fr;
+    gap: var(--gap);
+    align-items: center;
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .about__glyph {
+    font-size: var(--fs-glyph);
+    line-height: 1;
+    text-align: center;
+  }
+
+  /* “壤”由数据点构成：字形内部填充靛蓝点阵，呼应首屏的土壤场 */
+  .about__glyph--soil {
+    color: var(--indigo-300);
+  }
+
+  @supports (-webkit-background-clip: text) or (background-clip: text) {
+    .about__glyph--soil {
+      background-image: radial-gradient(circle at 1px 1px, rgba(157, 174, 255, 1) 1.3px, transparent 1.9px);
+      background-size: 6px 6px;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  .about__text h3 {
+    font-size: var(--fs-h2);
+    margin-bottom: 0.75rem;
+  }
+
+  .about__text p {
+    max-width: 36rem;
+    color: var(--mist);
+  }
+
+  .about__manifesto {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 42rem;
+    margin-top: clamp(2rem, 5vw, 3rem);
+    font-size: var(--fs-lead);
+    line-height: 1.85;
+    text-wrap: pretty;
+  }
+
+  .about__manifesto p:first-child {
+    color: var(--paper);
+  }
+
+  .about__manifesto p + p {
+    color: var(--mist);
+  }
+
+  @media (max-width: 760px) {
+    .about__row {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .about__glyph {
+      text-align: left;
+    }
+  }
+</style>

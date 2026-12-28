@@ -1,0 +1,36 @@
+---
+import ProductIntro from '~/components/product/ProductIntro.astro';
+import PainPoints from '~/components/product/PainPoints.astro';
+import ValueCompare from '~/components/product/ValueCompare.astro';
+import Pipeline from '~/components/product/Pipeline.astro';
+import Workflow from '~/components/product/Workflow.astro';
+import Modes from '~/components/product/Modes.astro';
+import Library from '~/components/product/Library.astro';
+import Billing from '~/components/product/Billing.astro';
+import Roadmap from '~/components/product/Roadmap.astro';
+import { site } from '~/content/site';
+---
+
+<!-- data-nav-section 让页头在整段产品叙事里持续高亮“商序产品” -->
+<div class="product" id="shangxu" data-nav-section aria-label={site.product.name}>
+  <section class="section product__intro" aria-label={`${site.product.name}概览`}>
+    <div class="container">
+      <ProductIntro />
+    </div>
+  </section>
+
+  <PainPoints />
+  <ValueCompare />
+  <Pipeline />
+  <Workflow />
+  <Modes />
+  <Library />
+  <Billing />
+  <Roadmap />
+</div>
+
+<style>
+  .product__intro {
+    padding-top: calc(var(--section-y) * 1.15);
+  }
+</style>

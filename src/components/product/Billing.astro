@@ -1,0 +1,204 @@
+---
+import AppWindow from '~/components/AppWindow.astro';
+import SectionHead from '~/components/SectionHead.astro';
+import { site } from '~/content/site';
+
+const { billing } = site.product;
+const { mock } = billing;
+---
+
+<section class="section" id="billing" aria-labelledby="billing-title">
+  <div class="container">
+    <SectionHead id="billing-title" level="h3" title={billing.title} lead={billing.lead} />
+
+    <div class="billing">
+      <div class="billing__visual">
+        <AppWindow tone="dark">
+          <div class="bill">
+            <div class="bill__balance">
+              <span class="bill__label">{mock.balanceLabel}</span>
+              <p class="bill__figure">
+                <span class="bill__num">{mock.balance}</span>
+                <span class="bill__unit">{mock.balanceUnit}</span>
+              </p>
+              <span class="bill__note">{mock.balanceNote}</span>
+            </div>
+            <dl class="bill__grid">
+              <div>
+                <dt>{mock.consumeLabel}</dt>
+                <dd>{mock.consume}</dd>
+                <small>{mock.consumeMeta}</small>
+              </div>
+              <div>
+                <dt>{mock.grantLabel}</dt>
+                <dd>{mock.grant}</dd>
+                <small>{mock.grantMeta}</small>
+              </div>
+              <div>
+                <dt>{mock.avgLabel}</dt>
+                <dd>{mock.avg}</dd>
+                <small>{mock.avgMeta}</small>
+              </div>
+              <div>
+                <dt>{mock.seatsLabel}</dt>
+                <dd>{mock.seats}</dd>
+                <small>{mock.seatsMeta}</small>
+              </div>
+            </dl>
+          </div>
+          <span slot="float" class="bill__badge">{mock.badge}</span>
+        </AppWindow>
+        <p class="billing__footnote">{mock.footnote}</p>
+      </div>
+
+      <ul class="billing__points" role="list">
+        {
+          billing.points.map((point) => (
+            <li>
+              <h4 class="t-display">{point.title}</h4>
+              <p>{point.lead}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .billing {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: var(--gap);
+    align-items: center;
+  }
+
+  .bill {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bill__balance {
+    display: grid;
+    gap: 0.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bill__label {
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    color: var(--mist);
+  }
+
+  .bill__figure {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
+  .bill__num {
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 5vw, 3.75rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+
+  .bill__unit {
+    font-size: 0.9375rem;
+    color: var(--mist);
+  }
+
+  .bill__note {
+    font-size: 0.75rem;
+    color: var(--mist-dim);
+  }
+
+  .bill__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2rem;
+    margin: 1.5rem 0 0;
+  }
+
+  .bill__grid div {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .bill__grid dt {
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    color: var(--mist);
+  }
+
+  .bill__grid dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .bill__grid small {
+    font-size: 0.75rem;
+    color: var(--mist-dim);
+  }
+
+  .bill__badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--r-pill);
+    background: rgba(6, 7, 12, 0.6);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--mist);
+  }
+
+  .billing__footnote {
+    margin-top: 1rem;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--mist-dim);
+  }
+
+  .billing__points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .billing__points li {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .billing__points h4 {
+    font-size: var(--fs-h3);
+  }
+
+  .billing__points p {
+    max-width: 26rem;
+    margin-top: 0.5rem;
+    line-height: 1.75;
+    color: var(--mist);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 1023px) {
+    .billing {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .bill__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

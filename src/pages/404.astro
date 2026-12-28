@@ -1,0 +1,55 @@
+---
+import Base from '~/layouts/Base.astro';
+import SiteHeader from '~/components/SiteHeader.astro';
+import SiteFooter from '~/components/SiteFooter.astro';
+import { site } from '~/content/site';
+import { withBase } from '~/lib/url';
+
+const home = withBase('');
+---
+
+<Base title={`页面不存在｜${site.company.shortName}`} description="您访问的页面不存在。" noindex>
+  <SiteHeader />
+  <main id="main" class="notfound">
+    <div class="container">
+      <p class="notfound__code" aria-hidden="true">404</p>
+      <h1 class="t-display">这一页，还没有长出来</h1>
+      <p class="notfound__text">您访问的页面不存在或已被移动。</p>
+      <a class="btn btn--primary" href={home}>
+        <span>回到首页</span>
+        <span class="btn__island" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3.5 10.5 8 6 12.5"></path>
+          </svg>
+        </span>
+      </a>
+    </div>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .notfound {
+    display: grid;
+    align-items: center;
+    min-height: 100dvh;
+    padding-block: 8rem 4rem;
+  }
+
+  .notfound__code {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    letter-spacing: 0.3em;
+    color: var(--indigo-300);
+  }
+
+  h1 {
+    margin-top: 1rem;
+    font-size: var(--fs-h1);
+  }
+
+  .notfound__text {
+    margin: 1rem 0 2rem;
+    color: var(--mist);
+  }
+</style>

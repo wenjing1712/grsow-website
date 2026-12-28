@@ -1,0 +1,136 @@
+---
+import SectionHead from '~/components/SectionHead.astro';
+import { site } from '~/content/site';
+
+const { business } = site;
+---
+
+<section class="section" id="business" data-nav-section>
+  <div class="container">
+    <SectionHead title={business.title} lead={business.lead} />
+
+    <ul class="ledger hairline-list" role="list">
+      {
+        business.rows.map((row) => (
+          <li class="ledger__row">
+            <div class="ledger__main">
+              <h3 class="ledger__industry t-display">{row.industry}</h3>
+              <p class="ledger__summary">{row.summary}</p>
+              {row.product && <p class="ledger__product">{row.product}</p>}
+            </div>
+            <div class="ledger__side">
+              <span class:list={['status', `status--${row.status}`]}>
+                <span class="status__dot" aria-hidden="true" />
+                {row.statusLabel}
+              </span>
+              {row.href && row.linkLabel && (
+                <a class="ledger__link" href={row.href}>
+                  {row.linkLabel}
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ledger {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ledger__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--gap);
+    align-items: start;
+    padding-block: clamp(2rem, 4vw, 3rem);
+  }
+
+  .ledger__industry {
+    font-size: var(--fs-h1);
+    line-height: 1.1;
+  }
+
+  .ledger__summary {
+    max-width: 40rem;
+    margin-top: 1rem;
+    font-size: var(--fs-lead);
+    line-height: 1.7;
+    color: var(--mist);
+    text-wrap: pretty;
+  }
+
+  .ledger__product {
+    margin-top: 0.75rem;
+    font-size: var(--fs-small);
+    letter-spacing: 0.04em;
+    color: var(--indigo-300);
+  }
+
+  .ledger__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-top: 0.5rem;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.875rem;
+    border-radius: var(--r-pill);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: 0.8125rem;
+    color: var(--mist);
+    white-space: nowrap;
+  }
+
+  .status__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mist-dim);
+  }
+
+  .status--live {
+    color: var(--sprout);
+  }
+
+  .status--live .status__dot {
+    background: var(--sprout);
+    box-shadow: 0 0 0 4px rgba(134, 224, 160, 0.14);
+  }
+
+  .ledger__link {
+    padding-bottom: 2px;
+    font-size: 0.9rem;
+    color: var(--indigo-300);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(157, 174, 255, 0.35);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .ledger__link:hover {
+    border-color: var(--indigo-300);
+  }
+
+  @media (max-width: 760px) {
+    .ledger__row {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .ledger__side {
+      flex-direction: row;
+      align-items: center;
+      padding-top: 0;
+    }
+  }
+</style>

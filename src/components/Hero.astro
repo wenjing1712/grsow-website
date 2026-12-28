@@ -1,0 +1,209 @@
+---
+import Button from '~/components/Button.astro';
+import { site } from '~/content/site';
+
+const { slogan } = site.company;
+const [positioning, ...rest] = site.hero.sub;
+---
+
+<section class="hero" id="top" data-hero>
+  <div class="hero__glow" aria-hidden="true"></div>
+  <canvas class="hero__field" data-terrain-field aria-hidden="true"></canvas>
+  <div class="hero__veil" aria-hidden="true"></div>
+
+  <div class="container hero__inner">
+    <h1 class="hero__slogan t-display t-display--light">
+      <span class="hero__line"><span style="--i: 0">{slogan.observe}</span></span>
+      <span class="hero__line"><span style="--i: 1">{slogan.nurture}</span></span>
+    </h1>
+
+    <div class="hero__copy">
+      <p class="hero__positioning">{positioning}</p>
+      {rest.map((line) => <p>{line}</p>)}
+    </div>
+
+    <div class="hero__actions">
+      <Button href={site.hero.primaryCta.href} label={site.hero.primaryCta.label} variant="primary" />
+      <Button href={site.hero.secondaryCta.href} label={site.hero.secondaryCta.label} variant="ghost" />
+    </div>
+  </div>
+
+  <div class="hero__scroll" aria-hidden="true"><span></span></div>
+</section>
+
+<script>
+  import '~/scripts/terrain-field';
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 100dvh;
+    overflow: clip;
+    isolation: isolate;
+  }
+
+  /* 地平线附近极淡的靛蓝大气层，给点阵一个“落点”，不是发光球 */
+  .hero__glow {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background: radial-gradient(60% 50% at 68% 44%, rgba(61, 90, 241, 0.14), transparent 70%);
+  }
+
+  .hero__field {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* 左侧压暗保证文字可读；底部渐入下一区块的颜色，不出现硬边 */
+  .hero__veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, var(--ink-0) 0%, rgba(6, 7, 12, 0.86) 34%, rgba(6, 7, 12, 0) 64%),
+      linear-gradient(180deg, rgba(6, 7, 12, 0.55) 0%, rgba(6, 7, 12, 0) 26%, rgba(6, 7, 12, 0) 82%, var(--ink-0) 100%);
+  }
+
+  .hero__inner {
+    position: relative;
+    padding-block: 8rem 6rem;
+  }
+
+  .hero__slogan {
+    font-size: var(--fs-slogan);
+    line-height: 1.14;
+    letter-spacing: 0.04em;
+  }
+
+  /* 行内裁切揭示：外层 overflow hidden，内层从下方升起 */
+  .hero__line {
+    display: block;
+    overflow: hidden;
+    /* 全角逗号贴着字框底部，补一点底部空间避免被裁 */
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+
+  .hero__line > span {
+    display: block;
+    animation: rise 1100ms var(--ease-out) both;
+    animation-delay: calc(250ms + var(--i) * 110ms);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(105%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .hero__copy {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 32rem;
+    margin-top: 2rem;
+    animation: fade-up 900ms var(--ease-out) 600ms both;
+  }
+
+  .hero__positioning {
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+  }
+
+  .hero__copy p + p {
+    color: var(--mist);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+    animation: fade-up 900ms var(--ease-out) 760ms both;
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 2rem;
+    width: 1px;
+    height: 56px;
+    overflow: hidden;
+    background: var(--line);
+  }
+
+  .hero__scroll span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--indigo-300);
+    animation: drip 2.8s var(--ease-smooth) 2.2s infinite;
+  }
+
+  @keyframes drip {
+    0% {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    48% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    52% {
+      transform: scaleY(1);
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      align-items: flex-start;
+      padding-top: 7rem;
+    }
+
+    .hero__inner {
+      padding-block: 0 4rem;
+    }
+
+    /* 小屏文字在上、点阵在下：改为自上而下压暗 */
+    .hero__veil {
+      background: linear-gradient(180deg, rgba(6, 7, 12, 0.7) 0%, rgba(6, 7, 12, 0.15) 42%, rgba(6, 7, 12, 0) 60%, var(--ink-0) 100%);
+    }
+
+    .hero__glow {
+      background: radial-gradient(70% 45% at 50% 58%, rgba(61, 90, 241, 0.14), transparent 70%);
+    }
+
+    .hero__scroll {
+      display: none;
+    }
+  }
+</style>

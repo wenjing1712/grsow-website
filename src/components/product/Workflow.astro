@@ -1,0 +1,160 @@
+---
+import SectionHead from '~/components/SectionHead.astro';
+import { site } from '~/content/site';
+
+const { workflow } = site.product;
+---
+
+<section class="section" id="workflow" aria-labelledby="workflow-title">
+  <div class="container">
+    <SectionHead id="workflow-title" level="h3" title={workflow.title} lead={workflow.lead} />
+
+    <ol class="steps" role="list">
+      {
+        workflow.steps.map((step, index) => (
+          <li class="step">
+            <span class="step__num" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <h4 class="t-display">{step.title}</h4>
+            <dl class="step__split">
+              <div>
+                <dt>{workflow.youDoLabel}</dt>
+                <dd>{step.youDo}</dd>
+              </div>
+              <div>
+                <dt>{workflow.systemDoesLabel}</dt>
+                <dd>{step.systemDoes}</dd>
+              </div>
+            </dl>
+          </li>
+        ))
+      }
+    </ol>
+
+    <ul class="notes hairline-list" role="list">
+      {
+        workflow.notes.map((note) => (
+          <li>
+            <h5>{note.title}</h5>
+            <p>{note.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step__num {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    color: var(--indigo-300);
+  }
+
+  .step h4 {
+    margin-top: 1rem;
+    font-size: var(--fs-h2);
+  }
+
+  /* “你要做 / 系统做”左右并列：一眼看出人只做轻活，重活都在系统那一栏 */
+  .step__split {
+    display: grid;
+    gap: 1rem;
+    margin: 1.25rem 0 0;
+  }
+
+  .step__split div {
+    padding-left: 0.875rem;
+    border-left: 1px solid var(--line-strong);
+  }
+
+  .step__split dt {
+    margin-bottom: 0.25rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    color: var(--mist-dim);
+  }
+
+  .step__split dd {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--mist);
+    text-wrap: pretty;
+  }
+
+  .step__split div:last-child dt {
+    color: var(--indigo-300);
+  }
+
+  .step__split div:last-child dd {
+    color: var(--paper);
+  }
+
+  .notes {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .notes li {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) 1fr;
+    gap: var(--gap);
+    padding: 1.5rem 0;
+    align-items: baseline;
+  }
+
+  .notes h5 {
+    font-size: var(--fs-body);
+    font-weight: 500;
+  }
+
+  .notes p {
+    color: var(--mist);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 1023px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 1.25rem;
+      align-items: center;
+    }
+
+    .step h4 {
+      margin-top: 0;
+    }
+
+    .step__split {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .notes li {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+  }
+</style>

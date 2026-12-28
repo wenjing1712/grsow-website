@@ -1,0 +1,123 @@
+---
+import BrandMark from '~/components/BrandMark.astro';
+import { site } from '~/content/site';
+
+const year = new Date().getFullYear();
+const { slogan } = site.company;
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <a href="#top" aria-label={`${site.company.shortName}，回到页面顶部`}>
+        <BrandMark />
+      </a>
+      <p class="footer__slogan t-display">{slogan.observe}{slogan.nurture}</p>
+    </div>
+
+    <nav aria-label="页脚导航">
+      <ul class="footer__nav">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="footer__legal">
+      <p>{site.company.legalName}</p>
+      {
+        site.footer.icp && (
+          <a href="https://beian.miit.gov.cn/" rel="noopener noreferrer" target="_blank">
+            {site.footer.icp}
+          </a>
+        )
+      }
+      <p class="footer__copy">© {year} {site.company.legalName}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding: clamp(3rem, 6vw, 5rem) 0 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .footer__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--gap) 2rem;
+    align-items: start;
+  }
+
+  .footer__brand {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+
+  .footer__brand a {
+    display: inline-flex;
+    text-decoration: none;
+  }
+
+  .footer__slogan {
+    font-size: var(--fs-h3);
+    letter-spacing: 0.08em;
+    color: var(--mist);
+  }
+
+  .footer__nav {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.25rem 0 0;
+    list-style: none;
+  }
+
+  .footer__nav a {
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--r-pill);
+    font-size: 0.9rem;
+    color: var(--mist);
+    text-decoration: none;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .footer__nav a:hover {
+    color: var(--paper);
+    background: rgba(238, 240, 246, 0.06);
+  }
+
+  .footer__legal {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--mist-dim);
+  }
+
+  .footer__copy {
+    margin-left: auto;
+  }
+
+  @media (max-width: 760px) {
+    .footer__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .footer__copy {
+      margin-left: 0;
+    }
+  }
+</style>

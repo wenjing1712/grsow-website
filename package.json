@@ -1,0 +1,36 @@
+{
+  "name": "grsow-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "观壤数智科技（北京）有限公司官网 — Astro 静态站",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "npm run build && vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "fonts": "node scripts/build-fonts.mjs",
+    "assets": "node scripts/generate-assets.mjs",
+    "verify": "npm run check && npm run test && npm run test:e2e"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.61.0",
+    "@types/node": "^26.6.12",
+    "fontkit": "^3.1.1",
+    "linkedom": "^0.18.15",
+    "subset-font": "^2.10.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

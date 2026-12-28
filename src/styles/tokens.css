@@ -1,0 +1,78 @@
+/* 设计令牌 —— 全站唯一取色与度量来源。组件里只引用变量，不写魔法数字。 */
+:root {
+  color-scheme: dark;
+
+  /* 墨：四级底色，从页面到卡片逐级抬升 */
+  --ink-0: #06070c;
+  --ink-1: #0b0d16;
+  --ink-2: #121522;
+  --ink-3: #1a1e30;
+
+  /* 线：发丝线用半透明纸色，叠在任何墨色上都成立 */
+  --line: rgba(238, 240, 246, 0.08);
+  --line-strong: rgba(238, 240, 246, 0.16);
+
+  /* 字：三级文字，对比度均满足 AA（正文 ≥ 4.5:1） */
+  --paper: #eef0f6;
+  --mist: #9aa0b4;
+  --mist-dim: #767c92;
+
+  /* 靛：商序品牌色，全站唯一主色 */
+  --indigo-200: #c3ccff;
+  --indigo-300: #9daeff;
+  --indigo-400: #7489f7;
+  --indigo-500: #3d5af1;
+  --indigo-600: #2e46d6;
+
+  /* 点睛：各只承担一种语义，不挪用 */
+  --sprout: #86e0a0; /* 已通过 / 已落地 */
+  --amber: #e8b566; /* 路线图“现在” */
+
+  /* 字体：标题用自托管思源宋体子集，正文走系统无衬线 */
+  --font-display: 'GR Display', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei',
+    'Noto Sans CJK SC', 'Hiragino Sans GB', sans-serif;
+
+  /* 字号：流式刻度，移动端不缩到难读，宽屏不放大到失控 */
+  --fs-glyph: clamp(9rem, 20vw, 18rem);
+  --fs-slogan: clamp(2.875rem, 8vw, 7rem);
+  --fs-h1: clamp(2rem, 4.2vw, 3.5rem);
+  --fs-h2: clamp(1.375rem, 2vw, 1.75rem);
+  --fs-h3: 1.25rem;
+  --fs-lead: clamp(1.0625rem, 1.3vw, 1.25rem);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.875rem;
+
+  /* 空间 */
+  --container: 1200px;
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --section-y: clamp(6rem, 12vw, 11rem);
+  --gap: clamp(2rem, 4vw, 4.5rem);
+
+  /* 圆角：双层边框保持同心 —— 外 20 − 内边距 6 = 内 14 */
+  --r-window: 20px;
+  --r-window-pad: 6px;
+  --r-window-inner: 14px;
+  --r-pill: 999px;
+  --r-sm: 8px;
+
+  /* 动效：不用 linear / ease-in-out */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 220ms;
+  --dur: 480ms;
+
+  /* 层级：只给系统性图层用 */
+  --z-grain: 80;
+  --z-overlay: 90;
+  --z-nav: 100;
+}
+
+/* 思源宋体可变字体子集（仅页面用到的字），由 scripts/build-fonts.mjs 生成 */
+@font-face {
+  font-family: 'GR Display';
+  src: url('../assets/fonts/gr-display.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}

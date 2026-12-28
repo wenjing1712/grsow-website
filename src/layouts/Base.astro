@@ -1,0 +1,85 @@
+---
+import '~/styles/tokens.css';
+import '~/styles/global.css';
+import { site } from '~/content/site';
+import { withBase } from '~/lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 404 等不该被收录的页面 */
+  noindex?: boolean;
+}
+
+const { title = site.seo.title, description = site.seo.description, noindex = false } = Astro.props;
+
+const siteUrl = Astro.site ?? new URL('https://wenjing1712.github.io');
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(withBase('og.png'), siteUrl).href;
+const slogan = `${site.company.slogan.observe}${site.company.slogan.nurture}`;
+
+// 结构化数据只写有来源的事实（公司名、口号、定位、产品描述），不编造成立时间、地址、评分。
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${siteUrl.href}#organization`,
+    name: site.company.legalName,
+    alternateName: site.company.shortName,
+    slogan,
+    description: site.seo.description,
+    url: siteUrl.href,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: site.product.name,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    description: `${site.product.tagline}：${site.product.summary}`,
+  },
+];
+// “<” 转义，防止文案里出现 </script> 提前闭合脚本块。
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
+    <meta name="theme-color" content="#06070c" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content={site.company.shortName} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.company.shortName}：${slogan}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" is:inline set:html={structuredDataJson} />
+    <!-- 渐进增强标记：有 JS 时才隐藏“全部展示”的降级内容（如标签页的非激活面板）。 -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <slot />
+  </body>
+</html>

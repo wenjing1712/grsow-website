@@ -1,0 +1,14 @@
+---
+/**
+ * 把文案里的 "\n" 渲染成 <br>：中文标题在标点处显式断行，
+ * 比 text-wrap: balance 可靠——后者会把词劈开（“直/接”），甚至让顿号跑到行首。
+ */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const lines = text.split('\n');
+---
+
+{lines.map((line, index) => <Fragment>{index > 0 && <br />}{line}</Fragment>)}

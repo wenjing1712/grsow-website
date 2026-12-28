@@ -1,0 +1,136 @@
+---
+import SectionHead from '~/components/SectionHead.astro';
+import { site } from '~/content/site';
+
+const { contact } = site;
+// 只渲染填了内容的渠道；页面上永远不出现空的“电话：”占位
+const channels = contact.channels.filter((channel) => channel.value.length > 0);
+---
+
+<section class="section" id="contact" data-nav-section>
+  <div class="container">
+    <SectionHead title={contact.title} lead={contact.lead} />
+
+    <div class="contact">
+      <ul class="contact__paths hairline-list" role="list">
+        {
+          contact.paths.map((path) => (
+            <li>
+              <h3 class="t-display">{path.name}</h3>
+              <p>{path.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="contact__channels">
+        {
+          channels.length > 0 ? (
+            <dl class="contact__list">
+              {channels.map((channel) => (
+                <div>
+                  <dt>{channel.label}</dt>
+                  <dd>
+                    {channel.href ? (
+                      <a href={channel.href} rel={channel.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}>
+                        {channel.value}
+                      </a>
+                    ) : (
+                      channel.value
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p class="contact__empty">{contact.emptyNote}</p>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: var(--gap);
+    align-items: start;
+  }
+
+  .contact__paths {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact__paths li {
+    padding: 1.5rem 0;
+  }
+
+  .contact__paths h3 {
+    font-size: var(--fs-h2);
+  }
+
+  .contact__paths p {
+    margin-top: 0.4rem;
+    color: var(--mist);
+  }
+
+  .contact__list {
+    margin: 0;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--r-window);
+    background: rgba(238, 240, 246, 0.03);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .contact__list div {
+    display: grid;
+    grid-template-columns: 7em 1fr;
+    gap: 1rem;
+    padding: 0.9rem 0;
+  }
+
+  .contact__list div + div {
+    border-top: 1px solid var(--line);
+  }
+
+  .contact__list dt {
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    color: var(--mist);
+  }
+
+  .contact__list dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .contact__list a {
+    color: var(--indigo-300);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(157, 174, 255, 0.35);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .contact__list a:hover {
+    border-color: var(--indigo-300);
+  }
+
+  .contact__empty {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--r-window);
+    background: rgba(238, 240, 246, 0.03);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: var(--fs-lead);
+    color: var(--mist);
+  }
+
+  @media (max-width: 1023px) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

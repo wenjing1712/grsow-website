@@ -1,0 +1,21 @@
+---
+import Lines from '~/components/Lines.astro';
+
+interface Props {
+  title: string;
+  lead?: string;
+  /** 所属区块的标题层级：产品叙事里的子章节用 h3 */
+  level?: 'h2' | 'h3';
+  /** 标题元素 id，供外层 section 的 aria-labelledby 引用 */
+  id?: string;
+  class?: string;
+}
+
+const { title, lead, level = 'h2', id, class: className } = Astro.props;
+const Tag = level;
+---
+
+<div class:list={['section__head', className]}>
+  <Tag id={id} class="section__title t-display"><Lines text={title} /></Tag>
+  {lead && <p class="section__lead">{lead}</p>}
+</div>

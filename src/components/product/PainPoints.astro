@@ -1,0 +1,74 @@
+---
+import SectionHead from '~/components/SectionHead.astro';
+import { site } from '~/content/site';
+
+const { pain } = site.product;
+---
+
+<section class="section" id="pain" aria-labelledby="pain-title">
+  <div class="container">
+    <SectionHead id="pain-title" level="h3" title={pain.title} lead={pain.lead} />
+
+    <ul class="pain" role="list">
+      {
+        pain.items.map((item) => (
+          <li class="pain__item">
+            <p class="pain__consequence t-display">{item.consequence}</p>
+            <h4 class="pain__title">{item.title}</h4>
+            <p class="pain__detail">{item.detail}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* 四个断点不是流程，所以不编号；用 2×2 发丝网格区分“后果 / 现象 / 细节”三层 */
+  .pain {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pain__item {
+    padding: 2rem 0 2.5rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .pain__consequence {
+    font-size: var(--fs-h2);
+    line-height: 1.2;
+    color: var(--indigo-300);
+  }
+
+  .pain__title {
+    max-width: 26rem;
+    margin-top: 1.25rem;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  .pain__detail {
+    max-width: 32rem;
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--mist);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 760px) {
+    .pain {
+      grid-template-columns: 1fr;
+    }
+
+    .pain__item {
+      padding: 1.75rem 0 2rem;
+    }
+  }
+</style>
