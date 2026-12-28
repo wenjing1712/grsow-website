@@ -29,6 +29,7 @@ npm run preview    # 本地预览 dist/
 | 商序各章节（痛点、四道关、三步、模式、作品库、计费、路线图） | `product.*` |
 | 联系方式 | `contact.channels`：`value` 留空的渠道不会渲染，填上即显示 |
 | ICP 备案号 | `footer.icp`，留空不显示 |
+| 公安联网备案 | `footer.police`：`code` 填备案系统给的 32 位编号（页脚链接指向公安备案查询页），`label` 是展示文案，留空显示“公安联网备案”；整个 `police` 删掉即不显示。徽标 `public/police-badge.png` 自托管（CSP 不放行外链图片） |
 | 产品截图 | 替换 `src/assets/images/shangxu-*.png`，构建时自动压缩成 WebP 多尺寸 |
 | 品牌字标 | `src/components/BrandMark.astro`（当前是“观”字徽标 + 字标，有正式 Logo 时替换此处） |
 | 域名 | `astro.config.mjs` 的 `site`；canonical / OG / sitemap / robots 自动跟随 |

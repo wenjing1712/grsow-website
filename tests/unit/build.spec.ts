@@ -99,6 +99,30 @@ describe('内容完整性：PPT 的免责声明必须随文案上线', () => {
     expect(document.querySelector('.contact__list')).toBeNull();
     expect(document.querySelector('.contact__empty')?.textContent).toBe(site.contact.emptyNote);
   });
+
+  it('页脚备案信息：ICP 文案、公安备案链接与徽标都来自配置，链接在新窗口打开且隔离 opener', () => {
+    const legal = document.querySelector('.footer__legal');
+    const police = legal?.querySelector('a.footer__police') ?? null;
+    if (site.footer.icp) {
+      expect(legal?.textContent).toContain(site.footer.icp);
+    }
+    if (site.footer.police) {
+      const { code, label } = site.footer.police;
+      // 公安备案系统按 code 查询备案记录；链接写错审核人员点开就是空页面
+      expect(police?.getAttribute('href')).toBe(`https://beian.mps.gov.cn/#/record/weblocale?code=${code}`);
+      expect(police?.getAttribute('target')).toBe('_blank');
+      expect(police?.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(police?.textContent).toContain(label || '公安联网备案');
+      const badge = police?.querySelector('img');
+      // 徽标自托管：CSP 的 img-src 只放行同源，不能直接引用公安站点的外链图片
+      expect(badge?.getAttribute('src')).toBe(`${BASE_PATH}/police-badge.png`);
+      expect(badge?.getAttribute('width')).toBe('20');
+      expect(badge?.getAttribute('height')).toBe('20');
+      expect(badge?.hasAttribute('alt')).toBe(true);
+    } else {
+      expect(police).toBeNull();
+    }
+  });
 });
 
 describe('SEO 产物', () => {
@@ -127,9 +151,14 @@ describe('SEO 产物', () => {
     expect(locs).toEqual([HOME_URL]);
   });
 
-  it('公开资源存在：favicon、apple-touch-icon、og 图', () => {
-    for (const file of ['favicon.svg', 'apple-touch-icon.png', 'og.png']) {
+  it('公开资源存在，PNG 文件头有效：favicon、apple-touch-icon、og 图、公安徽标', () => {
+    for (const file of ['favicon.svg', 'apple-touch-icon.png', 'og.png', 'police-badge.png']) {
       expect(existsSync(path.join(DIST, file)), `public/${file} 缺失`).toBe(true);
+    }
+    // 徽标是从外部下载的文件，防止把 405 之类的错误页当成图片放上线
+    for (const file of ['apple-touch-icon.png', 'og.png', 'police-badge.png']) {
+      const head = readFileSync(path.join(DIST, file)).subarray(0, 8);
+      expect(head.equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), `${file} 不是 PNG`).toBe(true);
     }
   });
 });

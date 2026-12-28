@@ -185,6 +185,13 @@ export const siteSchema = z.object({
   }),
   footer: z.object({
     icp: OptionalText,
+    /** 公安联网备案：code 是备案系统给的 32 位编号（用于跳转链接），label 是页脚展示文案 */
+    police: z
+      .object({
+        code: z.string().trim().regex(/^[0-9a-fA-F]{32}$/, '公安备案编号应为 32 位十六进制'),
+        label: OptionalText,
+      })
+      .optional(),
   }),
 });
 

@@ -365,6 +365,11 @@ export const site = siteSchema.parse({
   },
   footer: {
     icp: '京ICP备2026092999号-1',
+    police: {
+      code: '63073978ddeaeaed2135e9228c946cc5',
+      // 审核通过后拿到“京公网安备 xxx号”就填到这里；留空时页脚显示“公安联网备案”
+      label: '',
+    },
   },
 });
 

@@ -1,6 +1,7 @@
 ---
 import BrandMark from '~/components/BrandMark.astro';
 import { site } from '~/content/site';
+import { withBase } from '~/lib/url';
 
 const year = new Date().getFullYear();
 const { slogan } = site.company;
@@ -33,6 +34,19 @@ const { slogan } = site.company;
         site.footer.icp && (
           <a href="https://beian.miit.gov.cn/" rel="noopener noreferrer" target="_blank">
             {site.footer.icp}
+          </a>
+        )
+      }
+      {
+        site.footer.police && (
+          <a
+            class="footer__police"
+            href={`https://beian.mps.gov.cn/#/record/weblocale?code=${site.footer.police.code}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img src={withBase('police-badge.png')} width="20" height="20" alt="" decoding="async" />
+            <span>{site.footer.police.label || '公安联网备案'}</span>
           </a>
         )
       }
@@ -109,6 +123,25 @@ const { slogan } = site.company;
 
   .footer__copy {
     margin-left: auto;
+  }
+
+  /* 公安备案：官方徽标 + 文案，审核时会核对展示形式 */
+  .footer__police {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .footer__police:hover {
+    color: var(--paper);
+  }
+
+  .footer__police img {
+    width: 20px;
+    height: 20px;
   }
 
   @media (max-width: 760px) {
