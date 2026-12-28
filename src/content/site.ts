@@ -364,7 +364,7 @@ export const site = siteSchema.parse({
     emptyNote: '商务对接方式整理中，敬请期待。',
   },
   footer: {
-    icp: '',
+    icp: '京ICP备2026092999号-1',
   },
 });
 
