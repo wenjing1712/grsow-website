@@ -13,7 +13,7 @@ interface Props {
 
 const { title = site.seo.title, description = site.seo.description, noindex = false } = Astro.props;
 
-const siteUrl = Astro.site ?? new URL('https://wenjing1712.github.io');
+const siteUrl = Astro.site ?? new URL('https://grsow.com');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = new URL(withBase('og.png'), siteUrl).href;
 const slogan = `${site.company.slogan.observe}${site.company.slogan.nurture}`;
@@ -73,10 +73,7 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c
     <meta name="twitter:image" content={ogImage} />
 
     <script type="application/ld+json" is:inline set:html={structuredDataJson} />
-    <!-- 渐进增强标记：有 JS 时才隐藏“全部展示”的降级内容（如标签页的非激活面板）。 -->
-    <script is:inline>
-      document.documentElement.classList.add('js');
-    </script>
+    <!-- 不在这里放任何 is:inline 脚本：它们拿不到 CSP 哈希。无 JS 的降级样式用 <noscript> 放在各组件里。 -->
   </head>
   <body>
     <a class="skip-link" href="#main">跳到主要内容</a>

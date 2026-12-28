@@ -1,6 +1,6 @@
 name: CI
 
-# 只做校验，不发布：类型检查 → 构建 → 产物校验 → 浏览器冒烟
+# 只做校验，不发布：类型检查 → 构建 → 产物校验 → 浏览器冒烟 → 镜像构建并打到容器上再测一遍
 on:
   push:
     branches: [main]
@@ -45,3 +45,73 @@ jobs:
           path: test-results
           if-no-files-found: ignore
           retention-days: 7
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: 构建镜像
+        run: docker build -t grsow-website:ci .
+
+      - name: 启动容器
+        run: docker run -d --name grsow-web -p 127.0.0.1:8080:8080 grsow-website:ci
+
+      - name: 等待容器就绪
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:8080/ && exit 0
+            sleep 1
+          done
+          echo "容器 30 秒内未就绪" >&2
+          docker logs grsow-web >&2
+          exit 1
+
+      - name: 校验 nginx 响应（安全头 / 缓存策略 / 404 / robots）
+        run: |
+          set -euo pipefail
+          base=http://127.0.0.1:8080
+
+          # 首页：200 + 安全头 + CSP + 协商缓存
+          headers=$(curl -sSI "$base/")
+          grep -q '^HTTP/1.1 200' <<<"$headers"
+          grep -qi '^Content-Security-Policy:' <<<"$headers"
+          grep -qi '^X-Content-Type-Options: nosniff' <<<"$headers"
+          grep -qi '^Cache-Control: no-cache' <<<"$headers"
+          # server_tokens off：只暴露 "nginx"，不带版本号（curl -I 的行尾是 CRLF，所以不用 $ 锚定）
+          grep -qi '^Server: nginx' <<<"$headers"
+          ! grep -qi '^Server: nginx/' <<<"$headers"
+
+          # 带哈希的构建产物：immutable
+          asset=$(curl -s "$base/" | grep -o '/_astro/[^"]*\.css' | head -1)
+          curl -sSI "$base$asset" | grep -qi '^Cache-Control: public, max-age=31536000, immutable'
+
+          # 404 兜底页
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/no-such-page")" = "404"
+          curl -s "$base/no-such-page" | grep -q '页面不存在'
+
+          # robots 指向正式域名
+          curl -s "$base/robots.txt" | grep -q 'Sitemap: https://grsow.com/sitemap-index.xml'
+
+          # 非 root 运行
+          test "$(docker exec grsow-web id -u)" != "0"
+
+      - name: 浏览器冒烟打到容器（真实 nginx 响应头 + CSP）
+        run: |
+          npx playwright install --with-deps chromium
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:8080/ npx playwright test
+
+      - name: 容器日志
+        if: always()
+        run: docker logs grsow-web
+
+      - name: 清理容器
+        if: always()
+        run: docker rm -f grsow-web

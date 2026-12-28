@@ -2,9 +2,8 @@ import { expect, test } from '@playwright/test';
 
 /**
  * 浏览器冒烟：真实渲染后的结构与交互。在 desktop 与 mobile 两个 project 上各跑一遍。
+ * baseURL 来自 playwright.config.ts（默认 astro preview，可用 PLAYWRIGHT_BASE_URL 指到容器）。
  */
-
-test.use({ baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:4321/grsow-website/' });
 
 test('首屏加载：无控制台报错、无横向溢出、衬线字体生效', async ({ page }) => {
   const errors: string[] = [];

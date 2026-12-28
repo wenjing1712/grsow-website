@@ -1,0 +1,78 @@
+name: Build image
+
+# 手动触发（Actions → Build image → Run workflow）。产出两条路径，按服务器情况任选：
+#   1) 推送到 GHCR（默认）：服务器 docker compose pull
+#   2) 同时上传 docker save 的 tar 产物：下载后 scp 到服务器 docker load（境内服务器拉 GHCR 慢时用这条）
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: 目标架构
+        type: choice
+        options:
+          - linux/amd64
+          - linux/arm64
+          - linux/amd64,linux/arm64
+        default: linux/amd64
+      push_to_ghcr:
+        description: 推送到 GHCR（不勾选则只产出 tar）
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/wenjing1712/grsow-website
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: 登录 GHCR
+        if: ${{ inputs.push_to_ghcr }}
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 镜像标签
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch
+            type=sha,prefix=
+
+      - name: 构建（并按需推送）
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: ${{ inputs.platforms }}
+          push: ${{ inputs.push_to_ghcr }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # tar 产物只做当前运行器架构（amd64）：docker save 不能导出多架构清单
+      - name: 导出 tar 产物
+        run: |
+          docker buildx build -t "$IMAGE:latest" --platform linux/amd64 --load --cache-from type=gha .
+          docker save "$IMAGE:latest" | gzip > grsow-website-amd64.tar.gz
+          ls -lh grsow-website-amd64.tar.gz
+
+      - name: 上传 tar 产物
+        uses: actions/upload-artifact@v7
+        with:
+          name: grsow-website-image-amd64
+          path: grsow-website-amd64.tar.gz
+          retention-days: 14

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseHTML } from 'linkedom';
@@ -129,6 +130,63 @@ describe('SEO 产物', () => {
   it('公开资源存在：favicon、apple-touch-icon、og 图', () => {
     for (const file of ['favicon.svg', 'apple-touch-icon.png', 'og.png']) {
       expect(existsSync(path.join(DIST, file)), `public/${file} 缺失`).toBe(true);
+    }
+  });
+});
+
+describe('内容安全策略（CSP）', () => {
+  const pages = ['index.html', '404.html'];
+
+  /** 从原始 HTML 里取 <meta http-equiv="content-security-policy"> 的 content 值 */
+  function readCsp(html: string): string {
+    const m = html.match(/<meta\s+http-equiv="content-security-policy"\s+content="([^"]*)"/);
+    expect(m, '页面缺少 CSP meta').not.toBeNull();
+    return m![1];
+  }
+
+  it('每个页面都带 CSP，且位于第一个脚本之前（meta CSP 只约束其后的内容）', () => {
+    for (const page of pages) {
+      const html = readDist(page);
+      const csp = readCsp(html);
+      expect(csp).toContain("script-src 'self'");
+      expect(csp).toContain("object-src 'none'");
+      expect(csp).toContain("img-src 'self' data:");
+      // 不允许用 'unsafe-inline' 放开脚本（只允许放给 style-src-attr），这正是 CSP 存在的意义
+      const scriptDirective = csp.split(';').find((d) => d.trim().startsWith('script-src'));
+      expect(scriptDirective).toBeDefined();
+      expect(scriptDirective).not.toContain("'unsafe-inline'");
+      // meta CSP 只约束其后的内容：必须排在第一个“可执行”脚本之前。
+      // Astro 把 CSP 追加在 </head> 前，JSON-LD 这类不可执行的数据块排在它前面没有影响。
+      const cspIndex = html.indexOf('http-equiv="content-security-policy"');
+      const firstExecutable = [...html.matchAll(/<script([^>]*)>/g)].find(
+        ([, attrs]) => !/\bsrc=/.test(attrs!) && (!/type="([^"]+)"/.test(attrs!) || /type="(module|.*script)"/.test(attrs!)),
+      );
+      expect(firstExecutable).toBeDefined();
+      expect(cspIndex).toBeLessThan(firstExecutable!.index!);
+    }
+  });
+
+  it('每个可执行的内联脚本都有对应的 sha256 哈希，否则浏览器会拒绝执行它', () => {
+    for (const page of pages) {
+      const html = readDist(page);
+      const csp = readCsp(html);
+      const hashes = new Set(csp.match(/'sha256-[^']+'/g) ?? []);
+      const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)];
+      expect(scripts.length).toBeGreaterThan(0);
+      for (const [, attrs, body] of scripts) {
+        const type = attrs.match(/type="([^"]+)"/)?.[1] ?? '';
+        // 非可执行的脚本块（如 application/ld+json）不受 script-src 约束
+        if (type && type !== 'module' && !/javascript|ecmascript/.test(type)) continue;
+        const hash = `'sha256-${createHash('sha256').update(body).digest('base64')}'`;
+        expect(hashes.has(hash), `${page} 中的内联脚本没有 CSP 哈希：${body.slice(0, 60)}…`).toBe(true);
+      }
+    }
+  });
+
+  it('页面不再依赖 is:inline 的 JS 探测脚本（它们拿不到哈希）', () => {
+    for (const page of pages) {
+      const html = readDist(page);
+      expect(html.includes("classList.add('js')")).toBe(false);
     }
   });
 });

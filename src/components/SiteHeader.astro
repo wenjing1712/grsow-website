@@ -280,19 +280,23 @@ const homeLabel = `${site.company.shortName}，回到页面顶部`;
     }
   }
 
-  /* 无 JS：隐藏无效的菜单按钮，让链接直接换行显示 */
-  :global(html:not(.js)) .nav__toggle {
-    display: none;
+  /* 无 JS：隐藏无效的菜单按钮，让链接直接换行显示。
+     用 CSS 原生的 scripting 媒体特性判断（Chrome 120 / Safari 17 / Firefox 113+），
+     不依赖任何内联脚本——内联脚本拿不到 CSP 哈希；老浏览器不认识该特性时会忽略这段，只是没有降级，不影响使用。 */
+  @media (scripting: none) {
+    .nav__toggle {
+      display: none;
+    }
   }
 
-  @media (max-width: 860px) {
-    :global(html:not(.js)) .nav {
+  @media (scripting: none) and (max-width: 860px) {
+    .nav {
       height: auto;
       flex-wrap: wrap;
       padding-block: 0.5rem;
     }
 
-    :global(html:not(.js)) .nav__links {
+    .nav__links {
       display: flex;
       flex-wrap: wrap;
       width: 100%;

@@ -1,8 +1,9 @@
 # grsow-website
 
-观壤数智科技（北京）有限公司官网。观世界之变，壤万物之生。
+观壤数智科技（北京）有限公司官网，正式域名 **grsow.com**。观世界之变，壤万物之生。
 
 Astro 7 静态站，默认零 JS，首屏是一块会随指针起伏的「数据土壤」Canvas 地形场；其余版面全部靠排版与留白。
+以容器（nginx，非 root）部署在境内服务器上，HTTPS 由宿主机反向代理终结。
 产品「商序」的文案逐条来自《商序产品介绍_商务版》，PPT 标注的「以实测为准」「界面示意」等免责声明随文案一并上线。
 
 ## 本地开发
@@ -11,12 +12,10 @@ Astro 7 静态站，默认零 JS，首屏是一块会随指针起伏的「数据
 
 ```bash
 npm install
-npm run dev        # http://localhost:4321/grsow-website/
+npm run dev        # http://localhost:4321/
 npm run build      # 产物在 dist/
 npm run preview    # 本地预览 dist/
 ```
-
-`base` 固定为 `/grsow-website`（GitHub Pages 项目页），所以本地路径也带这一段。
 
 ## 改内容
 
@@ -32,6 +31,7 @@ npm run preview    # 本地预览 dist/
 | ICP 备案号 | `footer.icp`，留空不显示 |
 | 产品截图 | 替换 `src/assets/images/shangxu-*.png`，构建时自动压缩成 WebP 多尺寸 |
 | 品牌字标 | `src/components/BrandMark.astro`（当前是“观”字徽标 + 字标，有正式 Logo 时替换此处） |
+| 域名 | `astro.config.mjs` 的 `site`；canonical / OG / sitemap / robots 自动跟随 |
 
 标题里的 `\n` 是显式断行位置（渲染成 `<br>`），请按标点放置；不要依赖浏览器的自动平衡断行，它会把中文词劈开。
 
@@ -48,32 +48,107 @@ npm run build && npm run fonts && npm run build
 
 改了口号或品牌色后，重跑 `npm run assets` 重新生成分享图 `public/og.png` 与 `public/apple-touch-icon.png`（用同一份字体渲染，和官网字标一致）。
 
+### 内容安全策略（CSP）
+
+`astro.config.mjs` 的 `security.csp` 在构建期为每个内联脚本/样式生成 sha256 哈希写进 `<meta>`，`script-src` 只放行同源 + 哈希。
+境内托管环境下运营商/CDN 注入第三方脚本并不罕见，被注入的脚本会被浏览器直接拒绝执行。两条约束：
+
+- 不要写 `is:inline` 的 JS（拿不到哈希，会被拦）。无 JS 的降级用 CSS `@media (scripting: none)`，不要用 `<noscript><style>`。
+- `frame-ancestors` 无法通过 `<meta>` 下发，由 `nginx.conf` 以响应头补上。
+
+单测会校验“每个可执行内联脚本都有对应哈希”，Astro 升级若改变内联脚本的形态会直接失败。
+
 ## 测试
 
 ```bash
-npm run check          # astro check：.astro / .ts 类型检查
-npm test               # 构建 + Vitest：纯函数单测 + 构建产物校验（锚点、占位符、免责声明、SEO、字体覆盖）
-npx playwright test    # 浏览器冒烟：桌面 + 移动（需先 npm i -D @playwright/test 并 npx playwright install chromium）
-npm run verify         # 以上全部
+npm run check                                   # astro check：.astro / .ts 类型检查
+npm test                                        # 构建 + Vitest：纯函数单测 + 构建产物校验（锚点、占位符、免责声明、SEO、字体覆盖、CSP）
+npx playwright test                             # 浏览器冒烟：桌面 + 移动（需 npx playwright install chromium）
+npm run verify                                  # 以上全部
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:8080/ npx playwright test   # 把冒烟打到正在运行的容器上
 ```
 
 Playwright 的移动端项目用 Chromium 模拟 iPhone 视口；要测真 Safari：`npx playwright install webkit` 后把 `playwright.config.ts` 里 mobile 项目的 `browserName` 去掉。
 
-## 发布
+## 发布（容器）
 
-当前仓库**未启用** Pages，`CI` 工作流只做校验。要上线时：
+镜像：多阶段构建，运行阶段只有 `nginxinc/nginx-unprivileged`（非 root，uid 101）与静态文件，约 61MB，监听 **8080**，自带健康检查。
+`Dockerfile` 用 `--platform=$BUILDPLATFORM` 跑 Node 构建，交叉构建 amd64 不需要模拟执行 Node。
 
-1. GitHub → Settings → Pages → Source 选 **GitHub Actions**（或直接跑下一步，工作流会自动开启）。
-2. Actions → **Deploy to GitHub Pages** → Run workflow。发布到 `https://wenjing1712.github.io/grsow-website/`。
-3. 想改成推 main 自动发布：编辑 `.github/workflows/deploy-pages.yml` 的 `on`。
+### 1. 出镜像（三选一）
 
-### 自定义域名
+| 路径 | 适合 | 做法 |
+| --- | --- | --- |
+| **GHCR** | 服务器能拉 ghcr.io | Actions → *Build image* → Run workflow（默认推送）。镜像 `ghcr.io/wenjing1712/grsow-website:latest` |
+| **tar 产物** | 境内服务器拉 GHCR 慢 | 同一工作流会同时上传 `grsow-website-image-amd64` 产物；下载后 `scp` 到服务器，`docker load < grsow-website-amd64.tar.gz` |
+| **服务器上构建** | 不想经过任何仓库 | 服务器上 `git clone` 后 `docker compose up -d --build` |
 
-1. `astro.config.mjs`：`site` 改成 `https://你的域名`，删掉 `base`。
-2. 仓库 Settings → Pages → Custom domain 填域名，按提示加 DNS 记录。
-3. `playwright.config.ts` 与 `tests/e2e/smoke.spec.ts` 里的本地地址改回 `/`（或设置 `PLAYWRIGHT_BASE_URL`）。
+### 2. 服务器上运行
 
-`robots.txt` 由 `src/pages/robots.txt.ts` 生成、canonical / OG 由 `src/lib/url.ts` 拼 base，都会自动跟随配置。
+仓库里的 `compose.yaml`：
+
+```bash
+docker compose pull && docker compose up -d     # 拉镜像
+# 或
+docker compose up -d --build                    # 服务器上构建
+docker compose ps                               # STATUS 应为 healthy
+curl -I http://127.0.0.1:8080/                  # 本机自检
+```
+
+容器只绑到宿主机 **127.0.0.1:8080**，不对公网直接开放，由宿主机反向代理终结 HTTPS 后转发。
+
+### 3. 域名与 HTTPS
+
+1. DNS：`grsow.com` A 记录指向服务器公网 IP；`www.grsow.com` 建议也指过来，由反向代理 301 到裸域（站点 canonical 是 `https://grsow.com`）。
+2. 证书：`certbot certonly --webroot -w /var/www/certbot -d grsow.com -d www.grsow.com`（或用云厂商免费证书）。
+3. 宿主机 Nginx 反向代理（容器保持 HTTP，TLS 在这一层）：
+
+```nginx
+server {
+    listen 80;
+    server_name grsow.com www.grsow.com;
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://grsow.com$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name www.grsow.com;
+    ssl_certificate     /etc/letsencrypt/live/grsow.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/grsow.com/privkey.pem;
+    return 301 https://grsow.com$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name grsow.com;
+    ssl_certificate     /etc/letsencrypt/live/grsow.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/grsow.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+若用宝塔 / 1Panel / Caddy，等价配置：反代目标 `http://127.0.0.1:8080`，开启强制 HTTPS。安全响应头与 CSP 已由容器输出，宿主机无需重复添加。
+
+### 4. 更新与回滚
+
+- 更新：重新出镜像 → 服务器 `docker compose pull && docker compose up -d`。HTML 为协商缓存（`no-cache` + ETag），哈希资源一年 `immutable`，发版即生效。
+- 回滚：`docker compose` 里的 `image` 改回上一个标签（工作流会给每个 commit 打 `sha-<短哈希>` 标签），`up -d` 即可。
+
+### CI
+
+推 main 自动跑 `CI`：类型检查、构建、单测、浏览器冒烟，以及**构建镜像 → 启动容器 → 校验响应头/缓存/404 → 浏览器冒烟打到容器**。`Build image` 工作流仅手动触发，不会自动发布。
 
 ## 目录
 
@@ -89,6 +164,7 @@ src/
   assets/images/         产品截图原文件
 scripts/                 字体子集、品牌位图生成
 tests/unit               Vitest；tests/e2e  Playwright
+Dockerfile / nginx.conf / compose.yaml   容器化
 ```
 
 ## 素材说明

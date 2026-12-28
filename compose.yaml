@@ -1,0 +1,18 @@
+# 服务器上使用：
+#   本地构建并启动：docker compose up -d --build
+#   拉取镜像并启动：docker compose pull && docker compose up -d
+# 容器只绑到宿主机回环地址的 8080，由宿主机 Nginx/Caddy 终结 HTTPS 后转发（见 README「发布」）。
+
+services:
+  web:
+    build: .
+    image: ghcr.io/wenjing1712/grsow-website:latest
+    container_name: grsow-website
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
