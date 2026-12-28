@@ -1,16 +1,20 @@
 # 服务器上使用：
 #   本地构建并启动：docker compose up -d --build
-#   拉取镜像并启动：docker compose pull && docker compose up -d
-# 容器只绑到宿主机回环地址的 8080，由宿主机 Nginx/Caddy 终结 HTTPS 后转发（见 README「发布」）。
+#   拉取/导入镜像后启动：docker compose up -d
+# 容器只绑到宿主机回环地址，由宿主机反向代理（Nginx / OpenResty / Caddy）终结 HTTPS 后转发（见 README「发布」）。
+#
+# 可在同目录的 .env 里覆盖（无需改本文件）：
+#   GRSOW_PORT=8090                                  宿主机端口（默认 8080；8080 被占用时换一个）
+#   GRSOW_IMAGE=ghcr.io/wenjing1712/grsow-website:sha-xxxx   要运行的镜像标签（回滚时改成旧标签即可）
 
 services:
   web:
     build: .
-    image: ghcr.io/wenjing1712/grsow-website:latest
+    image: ${GRSOW_IMAGE:-ghcr.io/wenjing1712/grsow-website:latest}
     container_name: grsow-website
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${GRSOW_PORT:-8080}:8080"
     logging:
       driver: json-file
       options:
