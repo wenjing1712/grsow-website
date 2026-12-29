@@ -64,7 +64,7 @@ export const site = siteSchema.parse({
     eyebrow: '我们的方法 · FDE',
     title: '先走进业务现场，\n再动手解决问题',
     // 括号里几乎全是英文，用半角括号：全角括号在拉丁文字旁边会露出过宽的留白
-    lead: 'FDE (Forward Deployed Engineer，前向部署工程师) 由 Palantir 首创：工程师驻到客户现场，一边吃透业务，一边动手写出能上生产的方案。我们认同这套方法，也这样工作——',
+    lead: 'FDE (Forward Deployed Engineer，前沿部署工程师) 由 Palantir 首创：工程师驻到客户现场，一边吃透业务，一边动手写出能上生产的方案。我们认同这套方法，也这样工作——',
     pillars: [
       {
         key: 'Embeds',
