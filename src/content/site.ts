@@ -40,8 +40,6 @@ export const site = siteSchema.parse({
     secondaryCta: { label: '预约演示', href: '#contact' },
   },
   about: {
-    title: '名字里的两个字，\n就是我们的方法',
-    lead: '观壤，取自一句话：观世界之变，壤万物之生。',
     glyphs: [
       {
         char: '观',

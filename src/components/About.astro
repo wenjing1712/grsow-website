@@ -1,13 +1,16 @@
 ---
-import SectionHead from '~/components/SectionHead.astro';
 import { site } from '~/content/site';
 
 const { about } = site;
+const { slogan } = site.company;
 ---
 
 <section class="section" id="about" data-nav-section>
   <div class="container">
-    <SectionHead title={about.title} lead={about.lead} />
+    <h2 class="about__slogan t-display">
+      {/* 两段各自 inline-block：窄屏放不下时在逗号处断行，不会把半句劈开 */}
+      <span>{slogan.observe}</span><span>{slogan.nurture}</span>
+    </h2>
 
     <div class="about__rows hairline-list">
       {
@@ -33,6 +36,17 @@ const { about } = site;
 </section>
 
 <style>
+  /* 比首屏口号小一级（首屏 --fs-slogan 最大 7rem），保持层级：首屏最大，这里次之 */
+  .about__slogan {
+    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    letter-spacing: 0.04em;
+  }
+
+  .about__slogan span {
+    display: inline-block;
+  }
+
   .about__row {
     display: grid;
     grid-template-columns: minmax(9rem, 17rem) 1fr;

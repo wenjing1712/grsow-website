@@ -45,8 +45,8 @@ export const siteSchema = z.object({
     primaryCta: Cta,
     secondaryCta: Cta,
   }),
+  /** 口号直接用 company.slogan 作为区块大标题，这里不再单独维护标题和引言 */
   about: z.object({
-    ...TitleLead,
     /** 恰好两个字：观（实心）在前、壤（点阵）在后；Zod 4 的 tuple 默认严格，不允许多余项 */
     glyphs: z.tuple([
       z.object({ char: z.string().length(1), name: Text, text: Text, soil: z.literal(false) }),

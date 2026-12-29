@@ -60,6 +60,16 @@ describe('页面结构', () => {
     }
   });
 
+  it('关于观壤：口号本身就是区块标题，前面不再有标题和“取自一句话”引言', () => {
+    const { slogan } = site.company;
+    const heading = document.querySelector('#about h2');
+    expect(heading?.textContent?.trim()).toBe(`${slogan.observe}${slogan.nurture}`);
+    const aboutText = document.querySelector('#about')?.textContent ?? '';
+    for (const removed of ['名字里的两个字', '取自一句话']) {
+      expect(aboutText.includes(removed), `#about 不应再出现：${removed}`).toBe(false);
+    }
+  });
+
   it('页面上没有残留的占位符', () => {
     const text = document.documentElement.textContent ?? '';
     for (const token of ['xxx', 'XXX', 'lorem', 'TODO', '[insert', '待补充']) {
