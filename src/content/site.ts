@@ -40,6 +40,7 @@ export const site = siteSchema.parse({
     secondaryCta: { label: '预约演示', href: '#contact' },
   },
   about: {
+    title: '关于观壤',
     glyphs: [
       {
         char: '观',

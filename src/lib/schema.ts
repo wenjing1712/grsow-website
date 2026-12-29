@@ -45,8 +45,12 @@ export const siteSchema = z.object({
     primaryCta: Cta,
     secondaryCta: Cta,
   }),
-  /** 口号直接用 company.slogan 作为区块大标题，这里不再单独维护标题和引言 */
+  /**
+   * 口号已在首屏出现，这里不再重复，也没有可见标题。
+   * title 只作为读屏 / 文档大纲用的隐藏标题，保证 h1 → h2 → h3 的层级不断层。
+   */
   about: z.object({
+    title: Text,
     /** 恰好两个字：观（实心）在前、壤（点阵）在后；Zod 4 的 tuple 默认严格，不允许多余项 */
     glyphs: z.tuple([
       z.object({ char: z.string().length(1), name: Text, text: Text, soil: z.literal(false) }),
