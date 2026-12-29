@@ -1,10 +1,13 @@
 ---
 import SectionHead from '~/components/SectionHead.astro';
 import { site } from '~/content/site';
+import { withBase } from '~/lib/url';
 
 const { contact } = site;
 // 只渲染填了内容的渠道；页面上永远不出现空的“电话：”占位
 const channels = contact.channels.filter((channel) => channel.value.length > 0);
+// 二维码的固有尺寸：与 public/wechat-qr.png 一致（单测校验），写死在这里是为了避免懒加载时布局抖动
+const QR_SIZE = { width: 522, height: 528 };
 ---
 
 <section class="section" id="contact" data-nav-section>
@@ -25,7 +28,7 @@ const channels = contact.channels.filter((channel) => channel.value.length > 0);
 
       <div class="contact__channels">
         {
-          channels.length > 0 ? (
+          channels.length > 0 || contact.wechat ? (
             <dl class="contact__list">
               {channels.map((channel) => (
                 <div>
@@ -42,6 +45,24 @@ const channels = contact.channels.filter((channel) => channel.value.length > 0);
                   </dd>
                 </div>
               ))}
+              {contact.wechat && (
+                <div>
+                  <dt>{contact.wechat.label}</dt>
+                  <dd>
+                    <figure class="contact__qr">
+                      <img
+                        src={withBase(contact.wechat.image)}
+                        width={QR_SIZE.width}
+                        height={QR_SIZE.height}
+                        alt={contact.wechat.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {contact.wechat.note && <figcaption>{contact.wechat.note}</figcaption>}
+                    </figure>
+                  </dd>
+                </div>
+              )}
             </dl>
           ) : (
             <p class="contact__empty">{contact.emptyNote}</p>
@@ -118,6 +139,27 @@ const channels = contact.channels.filter((channel) => channel.value.length > 0);
 
   .contact__list a:hover {
     border-color: var(--indigo-300);
+  }
+
+  /* 二维码自带白底静区，放在深色面板上就是一张白卡；尺寸要够大，手机隔着屏幕才扫得出来 */
+  .contact__qr {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+    margin: 0.25rem 0 0.25rem;
+  }
+
+  .contact__qr img {
+    width: 200px;
+    height: auto;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .contact__qr figcaption {
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--mist);
   }
 
   .contact__empty {

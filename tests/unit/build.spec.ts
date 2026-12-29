@@ -27,6 +27,14 @@ function readDist(file: string): string {
   return readFileSync(full, 'utf8');
 }
 
+/** 读 PNG 的固有尺寸（IHDR 块固定在字节 16–24），用来校验 <img> 写死的 width/height 与真实文件一致。 */
+function readPngSize(file: string): [number, number] {
+  const head = readFileSync(file);
+  const isPng = head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (!isPng) throw new Error(`${path.relative(ROOT, file)} 不是 PNG（可能把错误页当成图片放上线了）`);
+  return [head.readUInt32BE(16), head.readUInt32BE(20)];
+}
+
 const indexHtml = readDist('index.html');
 const notFoundHtml = readDist('404.html');
 const { document } = parseHTML(indexHtml);
@@ -126,7 +134,9 @@ describe('商序是三段式简介，不是 PPT 的逐章搬运', () => {
       return;
     }
     expect(empty).toBeNull();
-    expect([...(list?.querySelectorAll('dt') ?? [])].map((dt) => dt.textContent?.trim())).toEqual(filled.map((c) => c.label));
+    // 微信二维码与渠道同在一个列表里，排在最后
+    const expectedLabels = [...filled.map((c) => c.label), ...(site.contact.wechat ? [site.contact.wechat.label] : [])];
+    expect([...(list?.querySelectorAll('dt') ?? [])].map((dt) => dt.textContent?.trim())).toEqual(expectedLabels);
     // 没填的渠道（如邮箱）不能带着标签出现在页面上
     for (const channel of site.contact.channels.filter((c) => !c.value)) {
       expect(list?.textContent?.includes(channel.label), `留空的渠道不应渲染：${channel.label}`).toBe(false);
@@ -135,6 +145,16 @@ describe('商序是三段式简介，不是 PPT 的逐章搬运', () => {
       const link = list?.querySelector(`a[href="${channel.href}"]`);
       expect(link?.textContent?.trim()).toBe(channel.value);
       if (/^(mailto|tel):/.test(channel.href)) expect(link?.hasAttribute('rel')).toBe(false);
+    }
+    // 微信二维码：img 的固有尺寸必须与真实文件一致，否则懒加载时页面会抖
+    if (site.contact.wechat) {
+      const qr = list?.querySelector('.contact__qr img');
+      expect(qr?.getAttribute('src')).toBe(`${BASE_PATH}/${site.contact.wechat.image}`);
+      expect(qr?.getAttribute('alt')).toBe(site.contact.wechat.alt);
+      const file = path.join(DIST, site.contact.wechat.image);
+      const [width, height] = readPngSize(file);
+      expect(qr?.getAttribute('width')).toBe(String(width));
+      expect(qr?.getAttribute('height')).toBe(String(height));
     }
   });
 });
@@ -191,14 +211,13 @@ describe('SEO 产物', () => {
     expect(locs).toEqual([HOME_URL]);
   });
 
-  it('公开资源存在，PNG 文件头有效：favicon、apple-touch-icon、og 图、公安徽标', () => {
-    for (const file of ['favicon.svg', 'apple-touch-icon.png', 'og.png', 'police-badge.png']) {
+  it('公开资源存在，PNG 文件头有效：favicon、apple-touch-icon、og 图、公安徽标、微信二维码', () => {
+    for (const file of ['favicon.svg', 'apple-touch-icon.png', 'og.png', 'police-badge.png', 'wechat-qr.png']) {
       expect(existsSync(path.join(DIST, file)), `public/${file} 缺失`).toBe(true);
     }
-    // 徽标是从外部下载的文件，防止把 405 之类的错误页当成图片放上线
-    for (const file of ['apple-touch-icon.png', 'og.png', 'police-badge.png']) {
-      const head = readFileSync(path.join(DIST, file)).subarray(0, 8);
-      expect(head.equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), `${file} 不是 PNG`).toBe(true);
+    // 徽标和二维码都是外部来源的文件，防止把 405 之类的错误页当成图片放上线
+    for (const file of ['apple-touch-icon.png', 'og.png', 'police-badge.png', 'wechat-qr.png']) {
+      expect(() => readPngSize(path.join(DIST, file))).not.toThrow();
     }
   });
 });

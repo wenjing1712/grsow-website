@@ -117,6 +117,18 @@ export const siteSchema = z.object({
         href: OptionalText,
       }),
     ),
+    /**
+     * 微信：用二维码图片展示，不写微信号。
+     * image 是 public/ 下的文件名，由 `npm run qr` 从原图（src/assets/images/wechat-qr.source.png）生成清晰版。
+     */
+    wechat: z
+      .object({
+        label: Text,
+        image: z.string().regex(/^[\w-]+\.png$/, '二维码图片放在 public/ 下，只填文件名'),
+        alt: Text,
+        note: OptionalText,
+      })
+      .optional(),
     emptyNote: Text,
   }),
   footer: z.object({

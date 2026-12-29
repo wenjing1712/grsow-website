@@ -151,11 +151,17 @@ export const site = siteSchema.parse({
       { name: '获取报价', text: '点数与账号席位方案。' },
     ],
     channels: [
-      { label: '商务对接', value: '王生', href: '' },
+      { label: '商务对接', value: '市场部', href: '' },
       { label: '电话', value: '18124034824', href: 'tel:18124034824' },
       // 邮箱还没给，留空不渲染
       { label: '邮箱', value: '', href: '' },
     ],
+    wechat: {
+      label: '微信',
+      image: 'wechat-qr.png',
+      alt: '微信二维码，扫码添加商务微信',
+      note: '扫码添加商务微信',
+    },
     emptyNote: '商务对接方式整理中，敬请期待。',
   },
   footer: {
