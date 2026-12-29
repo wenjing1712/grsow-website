@@ -26,7 +26,7 @@ npm run preview    # 本地预览 dist/
 | 口号、定位、SEO 标题与描述 | `company` / `seo` |
 | 首屏副标题与按钮 | `hero` |
 | 关于、业务版图 | `about` / `business` |
-| 商序各章节（痛点、四道关、三步、模式、作品库、计费、路线图） | `product.*` |
+| 商序产品简介（概览、三步流程 + 创作模式、价值） | `product.*`；是简介不是 PPT 逐章搬运，不要再往里加章节，e2e 有整页篇幅上限 |
 | 联系方式 | `contact.channels`：`value` 留空的渠道不会渲染，填上即显示 |
 | ICP 备案号 | `footer.icp`，留空不显示 |
 | 公安联网备案 | `footer.police`：`code` 填备案系统给的 32 位编号（页脚链接指向公安备案查询页），`label` 是展示文案，留空显示“公安联网备案”；整个 `police` 删掉即不显示。徽标 `public/police-badge.png` 自托管（CSP 不放行外链图片） |
@@ -159,8 +159,8 @@ src/
   lib/schema.ts          文案结构契约（zod）
   lib/terrain.ts         首屏地形场的几何与采样（纯函数，有单测）
   lib/simplex-noise.ts   可种子化的 3D Simplex 噪声
-  scripts/               浏览器端：地形画布、导航、标签页
-  components/            页面区块；components/product/ 为商序各章节
+  scripts/               浏览器端：地形画布、导航
+  components/            页面区块；components/product/ 为商序简介（概览 / 怎么用 / 价值）
   styles/tokens.css      设计令牌（色彩、字号、间距、圆角、缓动、层级）
   assets/images/         产品截图原文件
 scripts/                 字体子集、品牌位图生成

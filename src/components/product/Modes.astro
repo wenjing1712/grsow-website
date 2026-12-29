@@ -1,158 +1,89 @@
 ---
-import SectionHead from '~/components/SectionHead.astro';
 import { site } from '~/content/site';
 
 const { modes } = site.product;
-const slug = (index: number) => `mode-${index}`;
 ---
 
-<section class="section" id="modes" aria-labelledby="modes-title">
-  <div class="container">
-    <SectionHead id="modes-title" level="h3" title={modes.title} lead={modes.lead} />
-
-    <div class="modes" data-tabs>
-      <div class="modes__list" role="tablist" aria-label={modes.title} aria-orientation="vertical">
-        {
-          modes.items.map((mode, index) => (
-            <button
-              class="modes__tab"
-              id={`${slug(index)}-tab`}
-              type="button"
-              role="tab"
-              aria-selected={index === 0 ? 'true' : 'false'}
-              aria-controls={`${slug(index)}-panel`}
-              tabindex={index === 0 ? 0 : -1}
-            >
-              <span class="modes__tab-name t-display">{mode.name}</span>
-              <span class="modes__tab-fit">
-                {modes.fitLabel}：{mode.fit}
-              </span>
-            </button>
-          ))
-        }
-      </div>
-
-      <div class="modes__panels">
-        {
-          modes.items.map((mode, index) => (
-            <div
-              class="modes__panel"
-              id={`${slug(index)}-panel`}
-              role="tabpanel"
-              aria-labelledby={`${slug(index)}-tab`}
-              tabindex="0"
-            >
-              <h4 class="t-display">{mode.name}</h4>
-              <p class="modes__summary">{mode.summary}</p>
-              <ul class="modes__tags" role="list">
-                {mode.tags.map((tag) => (
-                  <li>{tag}</li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </div>
-</section>
-
-<script>
-  import '~/scripts/tabs';
-</script>
+<div class="modes">
+  <p class="modes__label">{modes.label}</p>
+  <ul class="modes__list" role="list">
+    {
+      modes.items.map((mode) => (
+        <li>
+          <h4 class="t-display">{mode.name}</h4>
+          <p>
+            <span class="modes__fit-label">{modes.fitLabel}：</span>
+            {mode.fit}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
 
 <style>
+  /* 三种模式压成一行：名称 + 适合场景，不做标签页，不用点开就能读完 */
   .modes {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--gap);
-    align-items: start;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .modes__label {
+    margin-bottom: 1.5rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    color: var(--mist-dim);
   }
 
   .modes__list {
     display: grid;
-    gap: 0.25rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .modes__tab {
-    display: grid;
-    gap: 0.4rem;
-    width: 100%;
-    padding: 1.1rem 1.25rem;
-    border-radius: 14px;
-    text-align: left;
-    transition:
-      background-color var(--dur-fast) var(--ease-out),
-      box-shadow var(--dur-fast) var(--ease-out);
+  .modes__list li {
+    padding: 0 1.5rem;
   }
 
-  .modes__tab:hover {
-    background: rgba(238, 240, 246, 0.04);
+  .modes__list li:first-child {
+    padding-left: 0;
   }
 
-  .modes__tab[aria-selected='true'] {
-    background: var(--ink-1);
-    box-shadow: inset 0 0 0 1px var(--line-strong);
+  .modes__list li + li {
+    border-left: 1px solid var(--line-strong);
   }
 
-  .modes__tab-name {
+  .modes__list h4 {
     font-size: var(--fs-h3);
   }
 
-  .modes__tab-fit {
-    font-size: 0.875rem;
-    color: var(--mist);
-  }
-
-  /* 无 JS：三个面板纵向全部展示；有 JS 后由脚本隐藏非激活面板 */
-  .modes__panels {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .modes__panel {
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    border-radius: var(--r-window);
-    background: rgba(238, 240, 246, 0.03);
-    box-shadow: inset 0 0 0 1px var(--line);
-  }
-
-  .modes__panel[hidden] {
-    display: none;
-  }
-
-  .modes__panel h4 {
-    font-size: var(--fs-h2);
-  }
-
-  .modes__summary {
-    max-width: 40rem;
-    margin-top: 1rem;
-    line-height: 1.85;
+  .modes__list p {
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
     color: var(--mist);
     text-wrap: pretty;
   }
 
-  .modes__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.8125rem;
-  }
-
-  .modes__tags li {
-    padding: 0.35rem 0.75rem;
-    border-radius: var(--r-pill);
-    box-shadow: inset 0 0 0 1px var(--line-strong);
+  .modes__fit-label {
     color: var(--indigo-300);
   }
 
   @media (max-width: 1023px) {
-    .modes {
+    .modes__list {
       grid-template-columns: 1fr;
+    }
+
+    .modes__list li {
+      padding: 0.85rem 0;
+    }
+
+    .modes__list li + li {
+      border-top: 1px solid var(--line);
+      border-left: 0;
     }
   }
 </style>

@@ -25,13 +25,6 @@ const p = site.product;
     <ul class="intro__highlights" role="list">
       {p.highlights.map((item) => <li>{item}</li>)}
     </ul>
-
-    <nav class="chapters" aria-label="商序产品章节">
-      <span class="chapters__label">本页章节</span>
-      <div class="chapters__links">
-        {p.chapters.map((chapter) => <a href={chapter.href}>{chapter.label}</a>)}
-      </div>
-    </nav>
   </div>
 
   <div class="intro__visual">
@@ -126,36 +119,6 @@ const p = site.product;
     height: 0.9em;
     margin: 0 1rem;
     background: var(--line-strong);
-  }
-
-  .chapters {
-    display: grid;
-    gap: 0.5rem;
-    margin-top: 2rem;
-    font-size: 0.875rem;
-  }
-
-  .chapters__label {
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    color: var(--mist-dim);
-  }
-
-  .chapters__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.125rem 0.25rem;
-  }
-
-  .chapters a {
-    padding: 0.4rem 0.6rem;
-    border-radius: var(--r-pill);
-    text-decoration: none;
-    transition: background-color var(--dur-fast) var(--ease-out);
-  }
-
-  .chapters a:hover {
-    background: rgba(238, 240, 246, 0.07);
   }
 
   /* 叠在窗口右上角的“规则检查已通过”角标 */

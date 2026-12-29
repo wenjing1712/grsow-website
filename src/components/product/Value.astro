@@ -1,0 +1,58 @@
+---
+import SectionHead from '~/components/SectionHead.astro';
+import { site } from '~/content/site';
+
+const { value } = site.product;
+---
+
+<section class="section" id="value" aria-labelledby="value-title">
+  <div class="container">
+    <SectionHead id="value-title" level="h3" title={value.title} lead={value.lead} />
+
+    <ul class="outcomes" role="list">
+      {
+        value.outcomes.map((outcome) => (
+          <li class="outcome">
+            <h4 class="t-display">{outcome.name}</h4>
+            <p>{outcome.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* 三个结果并排：用顶部发丝线压住，不做卡片底色，保持整页的“纸面”质感 */
+  .outcomes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .outcome {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .outcome h4 {
+    font-size: var(--fs-h2);
+  }
+
+  .outcome p {
+    max-width: 26rem;
+    margin-top: 0.5rem;
+    line-height: 1.75;
+    color: var(--mist);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 1023px) {
+    .outcomes {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

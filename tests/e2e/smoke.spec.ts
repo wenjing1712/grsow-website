@@ -75,20 +75,10 @@ test('首屏画布：常规模式持续绘制，减少动态时仍有一帧静�
   await reduced.close();
 });
 
-test('创作模式标签页：点击与方向键都能切换，非激活面板被隐藏', async ({ page }) => {
+test('页面篇幅：商序是简介而不是产品手册，桌面整页 ≤ 10 屏、移动端 ≤ 13 屏', async ({ page, isMobile }) => {
   await page.goto('./', { waitUntil: 'networkidle' });
-  const tabs = page.locator('[role="tab"]');
-  await expect(tabs).toHaveCount(3);
-  await tabs.nth(1).scrollIntoViewIfNeeded();
-  await tabs.nth(1).click();
-  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#mode-0-panel')).toBeHidden();
-  await expect(page.locator('#mode-1-panel')).toBeVisible();
-
-  await page.keyboard.press('ArrowDown');
-  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#mode-2-panel')).toBeVisible();
-  await expect(tabs.nth(2)).toBeFocused();
+  const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
+  expect(screens).toBeLessThanOrEqual(isMobile ? 13 : 10);
 });
 
 test('移动端菜单：打开、滚动锁定、Esc 关闭并归还焦点（仅移动端断点）', async ({ page, isMobile }) => {

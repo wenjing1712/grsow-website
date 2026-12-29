@@ -81,93 +81,25 @@ export const siteSchema = z.object({
     platforms: z.array(Text).min(1),
     /** 首屏截图右上角的浮动角标（来自 PPT 封面） */
     badge: z.object({ title: Text, result: Text, meta: Text }),
-    chapters: z.array(z.object({ label: Text, href: Anchor })).min(1),
-    pain: z.object({
-      ...TitleLead,
-      items: z
-        .array(z.object({ consequence: Text, title: Text, detail: Text }))
-        .min(1),
-    }),
-    value: z.object({
-      ...TitleLead,
-      outcomes: z.array(z.object({ name: Text, text: Text })).min(1),
-      compare: z.object({
-        title: Text,
-        dimensionLabel: Text,
-        beforeLabel: Text,
-        afterLabel: Text,
-        rows: z
-          .array(
-            z.object({
-              dimension: Text,
-              before: Text,
-              after: Text,
-              /** PPT 原文对个别对比项标注了「以实测为准」，必须随文案一起带上线；没有标注的行不写此字段 */
-              caveat: OptionalText.optional(),
-            }),
-          )
-          .min(1),
-        note: Text,
-      }),
-    }),
-    pipeline: z.object({
-      ...TitleLead,
-      steps: z.array(z.object({ title: Text, text: Text })).min(1),
-      keyDifference: z.object({ ...TitleLead, viewsLabel: Text, views: z.array(Text).min(1) }),
-      preview: z.object({
-        windowTitle: Text,
-        caption: Text,
-      }),
-    }),
+    /**
+     * 产品部分是简介，不是 PPT 的逐章搬运：只有概览、怎么用、价值三段。
+     * 痛点收进 workflow.lead 的一句话；对比表、计费、路线图等不进页面（含“以实测为准”类未经核实的数字）。
+     */
     workflow: z.object({
       ...TitleLead,
       youDoLabel: Text,
       systemDoesLabel: Text,
       steps: z.array(z.object({ title: Text, youDo: Text, systemDoes: Text })).min(1),
-      notes: z.array(z.object({ title: Text, text: Text })).min(1),
     }),
     modes: z.object({
-      ...TitleLead,
+      label: Text,
       fitLabel: Text,
-      items: z
-        .array(z.object({ name: Text, summary: Text, fit: Text, tags: z.array(Text).min(1) }))
-        .min(1),
+      /** 每种模式只留“名称 + 适合场景”一行，不展开长说明 */
+      items: z.array(z.object({ name: Text, fit: Text })).min(1),
     }),
-    library: z.object({
+    value: z.object({
       ...TitleLead,
-      features: z.array(z.object({ title: Text, text: Text })).min(1),
-      preview: z.object({ windowTitle: Text, caption: Text }),
-    }),
-    billing: z.object({
-      ...TitleLead,
-      points: z.array(z.object({ ...TitleLead })).min(1),
-      mock: z.object({
-        badge: Text,
-        panelTitle: Text,
-        balanceLabel: Text,
-        balance: Text,
-        balanceUnit: Text,
-        balanceNote: Text,
-        consumeLabel: Text,
-        consume: Text,
-        consumeMeta: Text,
-        grantLabel: Text,
-        grant: Text,
-        grantMeta: Text,
-        avgLabel: Text,
-        avg: Text,
-        avgMeta: Text,
-        seatsLabel: Text,
-        seats: Text,
-        seatsMeta: Text,
-        footnote: Text,
-      }),
-    }),
-    roadmap: z.object({
-      ...TitleLead,
-      now: z.object({ label: Text, status: Text, modules: z.array(z.object({ name: Text, text: Text })).min(1) }),
-      next: z.object({ label: Text, status: Text, modules: z.array(z.object({ name: Text, text: Text })).min(1) }),
-      note: Text,
+      outcomes: z.array(z.object({ name: Text, text: Text })).min(1),
     }),
   }),
   contact: z.object({

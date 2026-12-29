@@ -1,13 +1,7 @@
 ---
 import ProductIntro from '~/components/product/ProductIntro.astro';
-import PainPoints from '~/components/product/PainPoints.astro';
-import ValueCompare from '~/components/product/ValueCompare.astro';
-import Pipeline from '~/components/product/Pipeline.astro';
 import Workflow from '~/components/product/Workflow.astro';
-import Modes from '~/components/product/Modes.astro';
-import Library from '~/components/product/Library.astro';
-import Billing from '~/components/product/Billing.astro';
-import Roadmap from '~/components/product/Roadmap.astro';
+import Value from '~/components/product/Value.astro';
 import { site } from '~/content/site';
 ---
 
@@ -19,18 +13,17 @@ import { site } from '~/content/site';
     </div>
   </section>
 
-  <PainPoints />
-  <ValueCompare />
-  <Pipeline />
   <Workflow />
-  <Modes />
-  <Library />
-  <Billing />
-  <Roadmap />
+  <Value />
 </div>
 
 <style>
   .product__intro {
     padding-top: calc(var(--section-y) * 1.15);
+  }
+
+  /* 简介只有三段，区块间距比全站默认收紧，免得两屏内容被留白拉成四屏 */
+  .product > :global(.section) {
+    padding-block: clamp(4rem, 9vw, 8rem);
   }
 </style>

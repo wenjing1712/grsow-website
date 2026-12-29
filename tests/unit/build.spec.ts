@@ -47,9 +47,6 @@ describe('页面结构', () => {
     for (const item of site.nav) {
       expect(ids.has(item.href.slice(1))).toBe(true);
     }
-    for (const chapter of site.product.chapters) {
-      expect(ids.has(chapter.href.slice(1))).toBe(true);
-    }
   });
 
   it('id 不重复', () => {
@@ -57,14 +54,9 @@ describe('页面结构', () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
-  it('所有图片都有 alt，所有标签页都有 aria-controls 且指向存在的面板', () => {
+  it('所有图片都有 alt', () => {
     for (const img of document.querySelectorAll('img')) {
       expect(img.hasAttribute('alt'), `图片缺少 alt：${img.getAttribute('src')}`).toBe(true);
-    }
-    const tabs = document.querySelectorAll('[role="tab"]');
-    expect(tabs.length).toBe(site.product.modes.items.length);
-    for (const tab of tabs) {
-      expect(document.getElementById(tab.getAttribute('aria-controls')!)).not.toBeNull();
     }
   });
 
@@ -76,31 +68,51 @@ describe('页面结构', () => {
   });
 });
 
-describe('内容完整性：PPT 的免责声明必须随文案上线', () => {
-  it('“以实测为准”与“界面示意”都在页面上', () => {
-    const text = document.documentElement.textContent ?? '';
-    expect(text).toContain('以实测为准');
-    expect(text).toContain('界面示意');
-    expect(text).toContain(site.product.billing.mock.footnote);
-    expect(text).toContain(site.product.roadmap.note);
+describe('商序是三段式简介，不是 PPT 的逐章搬运', () => {
+  const product = document.querySelector('#shangxu');
+  const sections = [...(product?.querySelectorAll(':scope > section') ?? [])];
+
+  it('产品部分只有概览、怎么用、价值三段', () => {
+    expect(sections.map((section) => section.id)).toEqual(['', 'workflow', 'value']);
   });
 
-  it('计费示意数字只出现在带“界面示意”角标的面板里', () => {
-    const panels = document.querySelectorAll('.bill');
-    expect(panels).toHaveLength(1);
-    expect(panels[0].textContent).toContain(site.product.billing.mock.balance);
-    // 把面板摘掉后，示意数字不应在页面其他位置再次出现
-    const clone = document.cloneNode(true) as Document;
-    clone.querySelector('.bill')?.remove();
-    expect(clone.documentElement.textContent ?? '').not.toContain(site.product.billing.mock.balance);
+  it('怎么用：每个步骤都带“你要做 / 系统做”，每种模式只有名称和适合场景', () => {
+    const { workflow, modes } = site.product;
+    const steps = [...(product?.querySelectorAll('#workflow .step') ?? [])];
+    expect(steps).toHaveLength(workflow.steps.length);
+    for (const [index, step] of steps.entries()) {
+      expect(step.textContent).toContain(workflow.steps[index].youDo);
+      expect(step.textContent).toContain(workflow.steps[index].systemDoes);
+    }
+    const items = [...(product?.querySelectorAll('#workflow .modes li') ?? [])];
+    expect(items).toHaveLength(modes.items.length);
+    for (const [index, item] of items.entries()) {
+      expect(item.textContent).toContain(modes.items[index].name);
+      expect(item.textContent).toContain(modes.items[index].fit);
+    }
+  });
+
+  it('价值：三个结果全部渲染；对比表、计费示意、标签页等章节内容不再出现在页面上', () => {
+    const outcomes = [...(product?.querySelectorAll('#value .outcome') ?? [])];
+    expect(outcomes).toHaveLength(site.product.value.outcomes.length);
+    for (const [index, outcome] of outcomes.entries()) {
+      expect(outcome.textContent).toContain(site.product.value.outcomes[index].name);
+    }
+    // 这些章节带着“以实测为准 / 界面示意”类未经核实的内容，整体删除而不是藏起来
+    for (const id of ['pain', 'pipeline', 'modes', 'library', 'billing', 'roadmap']) {
+      expect(document.getElementById(id), `#${id} 不应存在`).toBeNull();
+    }
+    expect(document.querySelectorAll('#shangxu table, #shangxu [role="tab"], #shangxu .bill')).toHaveLength(0);
   });
 
   it('联系方式为空时不渲染任何渠道项，只显示说明文案', () => {
     expect(document.querySelector('.contact__list')).toBeNull();
     expect(document.querySelector('.contact__empty')?.textContent).toBe(site.contact.emptyNote);
   });
+});
 
-  it('页脚备案信息：ICP 文案、公安备案链接与徽标都来自配置，链接在新窗口打开且隔离 opener', () => {
+describe('页脚备案信息', () => {
+  it('ICP 文案、公安备案链接与徽标都来自配置，链接在新窗口打开且隔离 opener', () => {
     const legal = document.querySelector('.footer__legal');
     const police = legal?.querySelector('a.footer__police') ?? null;
     if (site.footer.icp) {
@@ -221,12 +233,6 @@ describe('内容安全策略（CSP）', () => {
 });
 
 describe('无 JS 降级', () => {
-  it('标签页的面板在服务端输出里全部可见（hidden 只由脚本添加）', () => {
-    const panels = document.querySelectorAll('[role="tabpanel"]');
-    expect(panels).toHaveLength(site.product.modes.items.length);
-    for (const panel of panels) expect(panel.hasAttribute('hidden')).toBe(false);
-  });
-
   it('移动端菜单初始 hidden，按钮 aria-expanded=false', () => {
     expect(document.querySelector('[data-site-menu]')?.hasAttribute('hidden')).toBe(true);
     expect(document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded')).toBe('false');
