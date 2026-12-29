@@ -116,9 +116,26 @@ describe('商序是三段式简介，不是 PPT 的逐章搬运', () => {
     expect(document.querySelectorAll('#shangxu table, #shangxu [role="tab"], #shangxu .bill')).toHaveLength(0);
   });
 
-  it('联系方式为空时不渲染任何渠道项，只显示说明文案', () => {
-    expect(document.querySelector('.contact__list')).toBeNull();
-    expect(document.querySelector('.contact__empty')?.textContent).toBe(site.contact.emptyNote);
+  it('联系方式：只渲染填了内容的渠道，电话是 tel: 链接；全部留空时才显示说明文案', () => {
+    const filled = site.contact.channels.filter((channel) => channel.value.length > 0);
+    const list = document.querySelector('.contact__list');
+    const empty = document.querySelector('.contact__empty');
+    if (filled.length === 0) {
+      expect(list).toBeNull();
+      expect(empty?.textContent).toBe(site.contact.emptyNote);
+      return;
+    }
+    expect(empty).toBeNull();
+    expect([...(list?.querySelectorAll('dt') ?? [])].map((dt) => dt.textContent?.trim())).toEqual(filled.map((c) => c.label));
+    // 没填的渠道（如邮箱）不能带着标签出现在页面上
+    for (const channel of site.contact.channels.filter((c) => !c.value)) {
+      expect(list?.textContent?.includes(channel.label), `留空的渠道不应渲染：${channel.label}`).toBe(false);
+    }
+    for (const channel of filled.filter((c) => c.href)) {
+      const link = list?.querySelector(`a[href="${channel.href}"]`);
+      expect(link?.textContent?.trim()).toBe(channel.value);
+      if (/^(mailto|tel):/.test(channel.href)) expect(link?.hasAttribute('rel')).toBe(false);
+    }
   });
 });
 

@@ -32,7 +32,8 @@ const channels = contact.channels.filter((channel) => channel.value.length > 0);
                   <dt>{channel.label}</dt>
                   <dd>
                     {channel.href ? (
-                      <a href={channel.href} rel={channel.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}>
+                      // tel: / mailto: 交给系统应用处理，没有“新窗口”一说，不需要 noopener
+                      <a href={channel.href} rel={/^(mailto|tel):/.test(channel.href) ? undefined : 'noopener noreferrer'}>
                         {channel.value}
                       </a>
                     ) : (
