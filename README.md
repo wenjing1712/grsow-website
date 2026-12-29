@@ -30,7 +30,7 @@ npm run preview    # 本地预览 dist/
 | 业务版图 | `business` |
 | 商序产品简介（概览、三步流程 + 创作模式、价值） | `product.*`；是简介不是 PPT 逐章搬运，不要再往里加章节，e2e 有整页篇幅上限（桌面 ≤ 11 屏、移动 ≤ 14 屏） |
 | 联系方式 | `contact.channels`：`value` 留空的渠道不会渲染，填上即显示；电话用 `href: 'tel:…'` |
-| 微信二维码 | `contact.wechat`。原图放 `src/assets/images/wechat-qr.source.png`，跑 `npm run qr` 生成清晰版 `public/wechat-qr.png`（缩略图直接放上网会糊、扫不出）；换图后务必用微信实际扫一遍 |
+| 微信二维码 | `contact.wechat`。换图：`npm run qr -- "/path/to/微信我的二维码截图.jpg"`，脚本自动裁出二维码本体并补白边生成 `public/wechat-qr.png`；截图含姓名/头像等个人信息，**不要放进仓库**；换图后务必用微信实际扫一遍线上页面 |
 | ICP 备案号 | `footer.icp`，留空不显示 |
 | 公安联网备案 | `footer.police`：`code` 填备案系统给的 32 位编号（页脚链接指向公安备案查询页），`label` 是展示文案，留空显示“公安联网备案”；整个 `police` 删掉即不显示。徽标 `public/police-badge.png` 自托管（CSP 不放行外链图片） |
 | 产品截图 | 替换 `src/assets/images/shangxu-*.png`，构建时自动压缩成 WebP 多尺寸 |

@@ -7,7 +7,7 @@ const { contact } = site;
 // 只渲染填了内容的渠道；页面上永远不出现空的“电话：”占位
 const channels = contact.channels.filter((channel) => channel.value.length > 0);
 // 二维码的固有尺寸：与 public/wechat-qr.png 一致（单测校验），写死在这里是为了避免懒加载时布局抖动
-const QR_SIZE = { width: 522, height: 528 };
+const QR_SIZE = { width: 420, height: 420 };
 ---
 
 <section class="section" id="contact" data-nav-section>
@@ -141,18 +141,19 @@ const QR_SIZE = { width: 522, height: 528 };
     border-color: var(--indigo-300);
   }
 
-  /* 二维码自带白底静区，放在深色面板上就是一张白卡；尺寸要够大，手机隔着屏幕才扫得出来 */
+  /* 二维码自带白底静区，放在深色面板上就是一张白卡。144px 是扫码可靠与版面紧凑的平衡点：
+     源图 420px、每模块约 11px，这个尺寸下 jsQR 实测可解；再小风险明显上升 */
   .contact__qr {
     display: grid;
-    gap: 0.6rem;
+    gap: 0.5rem;
     justify-items: start;
-    margin: 0.25rem 0 0.25rem;
+    margin: 0.25rem 0;
   }
 
   .contact__qr img {
-    width: 200px;
+    width: 144px;
     height: auto;
-    border-radius: 12px;
+    border-radius: 10px;
     background: #fff;
   }
 

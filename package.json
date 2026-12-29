@@ -16,7 +16,7 @@
     "test:e2e": "npm run build && playwright test",
     "fonts": "node scripts/build-fonts.mjs",
     "assets": "node scripts/generate-assets.mjs",
-    "qr": "node scripts/enhance-qr.mjs",
+    "qr": "node scripts/prepare-qr.mjs",
     "verify": "npm run check && npm run test && npm run test:e2e"
   },
   "dependencies": {
