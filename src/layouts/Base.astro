@@ -16,6 +16,8 @@ const { title = site.seo.title, description = site.seo.description, noindex = fa
 const siteUrl = Astro.site ?? new URL('https://grsow.com');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = new URL(withBase('og.png'), siteUrl).href;
+// 搜索引擎/社交平台识别公司 Logo 用（Google 建议 ≥112×112 的 PNG）
+const logoImage = new URL(withBase('icon-512.png'), siteUrl).href;
 const slogan = `${site.company.slogan.observe}${site.company.slogan.nurture}`;
 
 // 结构化数据只写有来源的事实（公司名、口号、定位、产品描述），不编造成立时间、地址、评分。
@@ -29,6 +31,7 @@ const structuredData = [
     slogan,
     description: site.seo.description,
     url: siteUrl.href,
+    logo: logoImage,
   },
   {
     '@context': 'https://schema.org',
@@ -52,7 +55,10 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
+    <!-- favicon.svg 随系统深浅色自动切换配色；PNG 是不支持 SVG 图标的浏览器与安卓的回退 -->
     <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('icon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="icon" href={withBase('icon-192.png')} type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
     <meta name="theme-color" content="#06070c" />
     <meta name="generator" content={Astro.generator} />

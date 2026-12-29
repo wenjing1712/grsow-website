@@ -1,0 +1,99 @@
+---
+import SectionHead from '~/components/SectionHead.astro';
+import { site } from '~/content/site';
+
+const { method } = site;
+---
+
+<section class="section" id="method" data-nav-section>
+  <div class="container">
+    <p class="method__eyebrow">{method.eyebrow}</p>
+    <SectionHead id="method-title" title={method.title} lead={method.lead} />
+
+    {/* 三个动词是 Palantir 衡量 FDE 的原词，保留英文并配中文小标题：懂的人一眼认出，不懂的人也能读懂 */}
+    <ol class="pillars" role="list">
+      {
+        method.pillars.map((pillar) => (
+          <li class="pillar">
+            <span class="pillar__key">{pillar.key}</span>
+            <h3 class="t-display">{pillar.name}</h3>
+            <p>{pillar.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="method__proof">
+      <strong>{method.proof.label}</strong>：{method.proof.text}
+    </p>
+  </div>
+</section>
+
+<style>
+  .method__eyebrow {
+    margin-bottom: 1rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    color: var(--indigo-300);
+  }
+
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 与“价值”三卡同一套发丝线语言：顶部压一条线，不做卡片底色 */
+  .pillar {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .pillar__key {
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--indigo-300);
+  }
+
+  .pillar h3 {
+    margin-top: 0.75rem;
+    font-size: var(--fs-h2);
+  }
+
+  .pillar p {
+    max-width: 26rem;
+    margin-top: 0.5rem;
+    line-height: 1.75;
+    color: var(--mist);
+    text-wrap: pretty;
+  }
+
+  /* 证据句：把方法和商序连起来，是这一区块唯一要被记住的一句话 */
+  .method__proof {
+    max-width: 48rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding: 1.1rem 1.5rem;
+    border-left: 2px solid var(--indigo-500);
+    border-radius: 0 14px 14px 0;
+    background: rgba(238, 240, 246, 0.03);
+    font-size: var(--fs-lead);
+    line-height: 1.7;
+    color: var(--mist);
+    text-wrap: pretty;
+  }
+
+  .method__proof strong {
+    font-weight: 500;
+    color: var(--paper);
+  }
+
+  @media (max-width: 1023px) {
+    .pillars {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

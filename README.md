@@ -25,14 +25,16 @@ npm run preview    # 本地预览 dist/
 | --- | --- |
 | 口号、定位、SEO 标题与描述 | `company` / `seo` |
 | 首屏副标题与按钮 | `hero` |
-| 关于、业务版图 | `about` / `business` |
-| 商序产品简介（概览、三步流程 + 创作模式、价值） | `product.*`；是简介不是 PPT 逐章搬运，不要再往里加章节，e2e 有整页篇幅上限 |
+| 关于观壤 | `about`：口号不在这里重复（首屏已有），`title` 只是读屏用的隐藏标题 |
+| 我们的做法（FDE） | `method`：三根支柱沿用 Palantir 衡量 FDE 的三个动词；措辞只写“由 Palantir 首创、我们认同并实践”，不暗示合作关系 |
+| 业务版图 | `business` |
+| 商序产品简介（概览、三步流程 + 创作模式、价值） | `product.*`；是简介不是 PPT 逐章搬运，不要再往里加章节，e2e 有整页篇幅上限（桌面 ≤ 11 屏、移动 ≤ 14 屏） |
 | 联系方式 | `contact.channels`：`value` 留空的渠道不会渲染，填上即显示；电话用 `href: 'tel:…'` |
 | 微信二维码 | `contact.wechat`。原图放 `src/assets/images/wechat-qr.source.png`，跑 `npm run qr` 生成清晰版 `public/wechat-qr.png`（缩略图直接放上网会糊、扫不出）；换图后务必用微信实际扫一遍 |
 | ICP 备案号 | `footer.icp`，留空不显示 |
 | 公安联网备案 | `footer.police`：`code` 填备案系统给的 32 位编号（页脚链接指向公安备案查询页），`label` 是展示文案，留空显示“公安联网备案”；整个 `police` 删掉即不显示。徽标 `public/police-badge.png` 自托管（CSP 不放行外链图片） |
 | 产品截图 | 替换 `src/assets/images/shangxu-*.png`，构建时自动压缩成 WebP 多尺寸 |
-| 品牌字标 | `src/components/BrandMark.astro`（当前是“观”字徽标 + 字标，有正式 Logo 时替换此处） |
+| 品牌 Logo | 正式 Logo「折面 G」源文件在 `src/assets/brand/`：`mark-dark.svg`（深色背景配色，页内内联）、`mark.svg`（标准配色）、`icon-512.png`；`public/` 下的 `favicon.svg`（随系统深浅色切换）与 `icon-*.png` 来自同一套导出。换 Logo 时这几处一起换，再跑 `npm run assets` |
 | 域名 | `astro.config.mjs` 的 `site`；canonical / OG / sitemap / robots 自动跟随 |
 
 标题里的 `\n` 是显式断行位置（渲染成 `<br>`），请按标点放置；不要依赖浏览器的自动平衡断行，它会把中文词劈开。
@@ -48,7 +50,7 @@ npm run build && npm run fonts && npm run build
 
 单测会校验子集覆盖了所有 `.t-display` 元素的字符，漏了会失败并提示这一步。源字体不进仓库，脚本按固定 commit + sha256 下载到 `.cache/`。
 
-改了口号或品牌色后，重跑 `npm run assets` 重新生成分享图 `public/og.png` 与 `public/apple-touch-icon.png`（用同一份字体渲染，和官网字标一致）。
+改了口号、品牌色或 `src/assets/brand/` 下的 Logo 源文件后，重跑 `npm run assets` 重新生成分享图 `public/og.png` 与 `public/apple-touch-icon.png`（字标用同一份字体渲染，标志直接取 Logo 源文件）。
 
 ### 内容安全策略（CSP）
 

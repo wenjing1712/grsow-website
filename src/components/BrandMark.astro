@@ -1,37 +1,28 @@
 ---
+import markSvg from '~/assets/brand/mark-dark.svg?raw';
 import { site } from '~/content/site';
 
 interface Props {
-  /** 徽标边长（CSS px） */
+  /** 标志边长（CSS px） */
   size?: number;
   showName?: boolean;
   class?: string;
 }
 
 const { size = 28, showName = true, class: className } = Astro.props;
-// 渐变 id 必须逐实例唯一：页头和页脚会同时出现两个字标，重复 id 会让第二个失效。
-const gradientId = `gr-brand-${crypto.randomUUID().slice(0, 8)}`;
+// 正式 Logo「折面 G」用深色背景配色版（mark-dark.svg），路径只存一份，这里内联进页面：
+// 不多发请求，尺寸随 CSS 控制。渐变 id 必须逐实例唯一——页头和页脚会同时出现两个标志，
+// 重复 id 会让第二个失效。
+const uid = `grsow-${crypto.randomUUID().slice(0, 8)}`;
+const markInner = markSvg
+  .replace(/^<svg[^>]*>/, '')
+  .replace(/<\/svg>\s*$/, '')
+  .replace(/id="(gr-[a-z]+)"/g, `id="${uid}-$1"`)
+  .replace(/url\(#(gr-[a-z]+)\)/g, `url(#${uid}-$1)`);
 ---
 
 <span class:list={['brand', className]}>
-  <svg class="brand__mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#7489f7"></stop>
-        <stop offset="1" stop-color="#2e46d6"></stop>
-      </linearGradient>
-    </defs>
-    <rect width="32" height="32" rx="9" fill={`url(#${gradientId})`}></rect>
-    <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" fill="none" stroke="rgba(255,255,255,0.18)"></rect>
-    <text
-      class="brand__glyph t-display"
-      x="16"
-      y="22.8"
-      text-anchor="middle"
-      font-size="18.5"
-      font-weight="600"
-      fill="#fff">{site.company.markChar}</text>
-  </svg>
+  <svg class="brand__mark" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false" set:html={markInner} />
   {showName && <span class="brand__name t-display">{site.company.shortName}</span>}
 </span>
 

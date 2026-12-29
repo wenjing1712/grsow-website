@@ -13,7 +13,6 @@ export const site = siteSchema.parse({
   company: {
     legalName: '观壤数智科技（北京）有限公司',
     shortName: '观壤数智',
-    markChar: '观',
     slogan: {
       observe: '观世界之变，',
       nurture: '壤万物之生',
@@ -27,6 +26,7 @@ export const site = siteSchema.parse({
   },
   nav: [
     { label: '关于观壤', href: '#about' },
+    { label: '我们的做法', href: '#method' },
     { label: '业务版图', href: '#business' },
     { label: '商序产品', href: '#shangxu' },
     { label: '联系我们', href: '#contact' },
@@ -34,7 +34,7 @@ export const site = siteSchema.parse({
   hero: {
     sub: [
       '以 AI 赋能各行各业。',
-      '从跨境电商开始，把 AI 做成业务里真正用得上的能力。',
+      '走进企业内部，找到真实痛点，用 AI 把它解决；从跨境电商开始。',
     ],
     primaryCta: { label: '了解商序', href: '#shangxu' },
     secondaryCta: { label: '预约演示', href: '#contact' },
@@ -57,9 +57,35 @@ export const site = siteSchema.parse({
     ],
     manifesto: [
       '观壤数智科技（北京）有限公司是一家以 AI 赋能各行各业的科技公司。',
-      '我们不做“万能”的工具，而是深入一个行业，把从素材、上新到运营的真实链路走一遍，找到 AI 真正能接手的那几段，然后做深、做透。',
       '当前，我们聚焦跨境电商，推出了 AI 跨境电商运营平台「商序」。',
     ],
+  },
+  method: {
+    eyebrow: '我们的方法 · FDE',
+    title: '先走进业务现场，\n再动手解决问题',
+    // 括号里几乎全是英文，用半角括号：全角括号在拉丁文字旁边会露出过宽的留白
+    lead: 'FDE (Forward Deployed Engineer，前向部署工程师) 由 Palantir 首创：工程师驻到客户现场，一边吃透业务，一边动手写出能上生产的方案。我们认同这套方法，也这样工作——',
+    pillars: [
+      {
+        key: 'Embeds',
+        name: '深入现场',
+        text: '进入企业内部，和一线一起把真实流程走一遍：谁在做什么、卡在哪、为什么返工。',
+      },
+      {
+        key: 'Builds',
+        name: '动手解决',
+        text: '不交一份报告，而是把方案做出来：用 AI 接手链路里最该被接手的那几段，嵌进现有流程。',
+      },
+      {
+        key: 'Owns',
+        name: '对结果负责',
+        text: '以业务结果验收，而不是以功能清单验收；业务变了，方案跟着变。',
+      },
+    ],
+    proof: {
+      label: '商序就是这样长出来的',
+      text: '在跨境电商的上新链路里，我们找到了出图、过审、交付这几段最耗人、最容易返工的工作，交给 AI。',
+    },
   },
   business: {
     title: '一个方向，逐个行业做深',
@@ -149,6 +175,7 @@ export const site = siteSchema.parse({
       { name: '开通试用', text: '商序试用版 V1.0 已开放。' },
       { name: '预约演示', text: '看一遍从上传原图到打包交付的完整链路。' },
       { name: '获取报价', text: '点数与账号席位方案。' },
+      { name: '聊聊你的业务', text: '不限行业。把你的流程讲给我们，一起找 AI 能接手的那几段。' },
     ],
     channels: [
       { label: '商务对接', value: '市场部', href: '' },

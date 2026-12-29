@@ -27,8 +27,6 @@ export const siteSchema = z.object({
   company: z.object({
     legalName: Text,
     shortName: Text,
-    /** 品牌字标里用于徽标的单字，同时是官网 favicon 的主体。 */
-    markChar: z.string().trim().length(1),
     slogan: z.object({
       observe: Text,
       nurture: Text,
@@ -57,6 +55,18 @@ export const siteSchema = z.object({
       z.object({ char: z.string().length(1), name: Text, text: Text, soil: z.literal(true) }),
     ]),
     manifesto: z.array(Text).min(1),
+  }),
+  /**
+   * 「我们的做法」：把 FDE 方法论讲清楚。三根支柱沿用 Palantir 衡量 FDE 的三个动词
+   * （Embeds / Builds / Owns），说明我们理解的是方法本身而不是口号；proof 用商序把方法和产品连起来。
+   * 措辞只写“由 Palantir 首创、我们认同并实践”，不暗示合作关系，不写未经提供的数字。
+   */
+  method: z.object({
+    eyebrow: Text,
+    title: Text,
+    lead: Text,
+    pillars: z.array(z.object({ key: Text, name: Text, text: Text })).length(3),
+    proof: z.object({ label: Text, text: Text }),
   }),
   business: z.object({
     ...TitleLead,

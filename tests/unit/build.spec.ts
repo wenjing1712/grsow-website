@@ -161,8 +161,7 @@ describe('商序是三段式简介，不是 PPT 的逐章搬运', () => {
 
 describe('页脚备案信息', () => {
   it('ICP 文案、公安备案链接与徽标都来自配置，链接在新窗口打开且隔离 opener', () => {
-    const legal = document.querySelector('.footer__legal');
-    const police = legal?.querySelector('a.footer__police') ?? null;
+    const legal = document.querySelector('.footer__legal');    const police = legal?.querySelector('a.footer__police') ?? null;
     if (site.footer.icp) {
       expect(legal?.textContent).toContain(site.footer.icp);
     }
@@ -185,6 +184,74 @@ describe('页脚备案信息', () => {
   });
 });
 
+describe('品牌标志：正式 Logo 的折面 G', () => {
+  it('页头与页脚都内联了标志 SVG，带字标，且不再有旧的“观”字徽标', () => {
+    const marks = [...document.querySelectorAll('svg.brand__mark')];
+    expect(marks.length).toBeGreaterThanOrEqual(2);
+    for (const mark of marks) {
+      expect(mark.querySelectorAll('path').length).toBeGreaterThanOrEqual(3);
+      // 旧的占位徽标用 <text> 渲染“观”字
+      expect(mark.querySelector('text')).toBeNull();
+      expect(mark.getAttribute('aria-hidden')).toBe('true');
+    }
+    const names = [...document.querySelectorAll('.brand__name')].map((el) => el.textContent?.trim());
+    expect(names.length).toBe(marks.length);
+    for (const name of names) expect(name).toBe(site.company.shortName);
+  });
+
+  it('每个标志实例的渐变 id 都不同（重复 id 会让第二个标志失去填充）', () => {
+    const gradients = [...document.querySelectorAll('svg.brand__mark linearGradient')].map((g) => g.id);
+    expect(gradients.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(gradients).size).toBe(gradients.length);
+    // 引用必须指向同一实例内的渐变
+    for (const mark of document.querySelectorAll('svg.brand__mark')) {
+      const own = new Set([...mark.querySelectorAll('linearGradient')].map((g) => g.id));
+      for (const path of mark.querySelectorAll('path')) {
+        const ref = path.getAttribute('fill')?.match(/url\(#([^)]+)\)/)?.[1];
+        expect(ref).toBeDefined();
+        expect(own.has(ref!)).toBe(true);
+      }
+    }
+  });
+});
+
+describe('我们的做法：FDE 方法论区块', () => {
+  const method = document.querySelector('#method');
+  const squash = (text: string) => text.replace(/\s+/g, '');
+
+  it('位于“关于观壤”之后、“业务版图”之前，导航里有入口', () => {
+    // 用源码里的出现位置比较顺序，不依赖 DOM 实现
+    const positions = ['about', 'method', 'business', 'shangxu', 'contact'].map((id) => indexHtml.indexOf(`id="${id}"`));
+    for (const position of positions) expect(position).toBeGreaterThan(-1);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    expect(site.nav.some((item) => item.href === '#method' && item.label === '我们的做法')).toBe(true);
+  });
+
+  it('三根支柱沿用 Palantir 衡量 FDE 的三个动词，证据句把方法和商序连起来', () => {
+    expect(squash(method?.querySelector('h2')?.textContent ?? '')).toBe(squash(site.method.title));
+    const pillars = [...(method?.querySelectorAll('.pillar') ?? [])];
+    expect(pillars).toHaveLength(3);
+    expect(pillars.map((p) => p.querySelector('.pillar__key')?.textContent?.trim())).toEqual(['Embeds', 'Builds', 'Owns']);
+    for (const [index, pillar] of pillars.entries()) {
+      expect(pillar.textContent).toContain(site.method.pillars[index].name);
+      expect(pillar.textContent).toContain(site.method.pillars[index].text);
+    }
+    const proof = method?.querySelector('.method__proof')?.textContent ?? '';
+    expect(proof).toContain(site.method.proof.label);
+    expect(proof).toContain(site.method.proof.text);
+    expect(proof).toContain(site.product.name);
+  });
+
+  it('措辞护栏：只说“首创 / 认同 / 实践”，不暗示与 Palantir 的合作或认证关系', () => {
+    const text = method?.textContent ?? '';
+    expect(text).toContain('由 Palantir 首创');
+    expect(text).toContain('Forward Deployed Engineer');
+    for (const word of ['合作伙伴', '认证', '授权', '官方', '唯一']) {
+      expect(text.includes(word), `FDE 区块不应出现：${word}`).toBe(false);
+    }
+  });
+});
+
 describe('SEO 产物', () => {
   it('首页包含标题、描述、canonical、OG 与 JSON-LD', () => {
     expect(indexHtml).toContain(`<title>${site.seo.title}</title>`);
@@ -197,7 +264,16 @@ describe('SEO 产物', () => {
     const parsed = JSON.parse(json!);
     expect(parsed[0]['@type']).toBe('Organization');
     expect(parsed[0].name).toBe(site.company.legalName);
+    // 搜索引擎识别公司 Logo 用，必须是完整 URL
+    expect(parsed[0].logo).toBe(`${SITE_ORIGIN}${BASE_PATH}/icon-512.png`);
     expect(parsed[1]['@type']).toBe('SoftwareApplication');
+  });
+
+  it('favicon：SVG 优先，PNG 按尺寸回退，另有 apple-touch-icon', () => {
+    expect(indexHtml).toContain(`<link rel="icon" href="${BASE_PATH}/favicon.svg" type="image/svg+xml"`);
+    expect(indexHtml).toContain(`<link rel="icon" href="${BASE_PATH}/icon-32.png" type="image/png" sizes="32x32"`);
+    expect(indexHtml).toContain(`<link rel="icon" href="${BASE_PATH}/icon-192.png" type="image/png" sizes="192x192"`);
+    expect(indexHtml).toContain(`<link rel="apple-touch-icon" href="${BASE_PATH}/apple-touch-icon.png"`);
   });
 
   it('404 页带 noindex，且不含 JSON-LD 组织信息', () => {
@@ -211,7 +287,7 @@ describe('SEO 产物', () => {
     expect(locs).toEqual([HOME_URL]);
   });
 
-  it('公开资源存在，PNG 文件头有效：favicon、apple-touch-icon、og 图、公安徽标、微信二维码', () => {
+  it('公开资源存在，PNG 文件头有效：favicon、品牌图标、apple-touch-icon、og 图、公安徽标、微信二维码', () => {
     for (const file of ['favicon.svg', 'apple-touch-icon.png', 'og.png', 'police-badge.png', 'wechat-qr.png']) {
       expect(existsSync(path.join(DIST, file)), `public/${file} 缺失`).toBe(true);
     }
@@ -219,6 +295,12 @@ describe('SEO 产物', () => {
     for (const file of ['apple-touch-icon.png', 'og.png', 'police-badge.png', 'wechat-qr.png']) {
       expect(() => readPngSize(path.join(DIST, file))).not.toThrow();
     }
+    // 图标尺寸必须与 <link sizes> 声明一致，否则浏览器会拒绝使用
+    for (const [file, size] of [['icon-32.png', 32], ['icon-192.png', 192], ['icon-512.png', 512]] as const) {
+      expect(readPngSize(path.join(DIST, file))).toEqual([size, size]);
+    }
+    expect(readPngSize(path.join(DIST, 'apple-touch-icon.png'))).toEqual([180, 180]);
+    expect(readPngSize(path.join(DIST, 'og.png'))).toEqual([1200, 630]);
   });
 });
 

@@ -75,10 +75,12 @@ test('首屏画布：常规模式持续绘制，减少动态时仍有一帧静�
   await reduced.close();
 });
 
-test('页面篇幅：商序是简介而不是产品手册，桌面整页 ≤ 10 屏、移动端 ≤ 13 屏', async ({ page, isMobile }) => {
+// 上限随内容有意识地调整：产品收敛为简介后是 10 / 13；新增「我们的做法」区块后实测 10.2 / 12.9，
+// 调到 11 / 14 留约 8% 余量。想再加内容，先想清楚删什么。
+test('页面篇幅：商序是简介而不是产品手册，桌面整页 ≤ 11 屏、移动端 ≤ 14 屏', async ({ page, isMobile }) => {
   await page.goto('./', { waitUntil: 'networkidle' });
   const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
-  expect(screens).toBeLessThanOrEqual(isMobile ? 13 : 10);
+  expect(screens).toBeLessThanOrEqual(isMobile ? 14 : 11);
 });
 
 test('移动端菜单：打开、滚动锁定、Esc 关闭并归还焦点（仅移动端断点）', async ({ page, isMobile }) => {
