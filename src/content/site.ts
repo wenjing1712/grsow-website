@@ -33,8 +33,9 @@ export const site = siteSchema.parse({
   ],
   hero: {
     sub: [
-      '以 AI 赋能各行各业。',
-      '走进企业内部，找到真实痛点，用 AI 把它解决；从跨境电商开始。',
+      // 第一行是主句（亮色），其余是副句（灰色）
+      '变化不发生在发布会上，发生在企业的车间里、表格里、订单里。',
+      '前沿部署工程师，把 AI 种进你的流程——人驻场，代码落地，系统自己长出来。',
     ],
     primaryCta: { label: '了解商序', href: '#shangxu' },
     secondaryCta: { label: '预约演示', href: '#contact' },

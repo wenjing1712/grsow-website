@@ -4,6 +4,12 @@ import { site } from '~/content/site';
 
 const { slogan } = site.company;
 const [positioning, ...rest] = site.hero.sub;
+
+/**
+ * 按标点把一句话切成不可拆分的小句。中文默认可以在任意两个汉字之间断行，
+ * 窄屏上会把“车间里”“人驻场”这类词劈开；包成 inline-block 后只在标点之后断行。
+ */
+const clauses = (text: string) => text.split(/(?<=[，。、；：！？]|——)/);
 ---
 
 <section class="hero" id="top" data-hero>
@@ -18,8 +24,9 @@ const [positioning, ...rest] = site.hero.sub;
     </h1>
 
     <div class="hero__copy">
-      <p class="hero__positioning">{positioning}</p>
-      {rest.map((line) => <p>{line}</p>)}
+      <p class="hero__positioning">{clauses(positioning).map((clause) => <span class="hero__clause">{clause}</span>)}</p>
+      {/* map 写在一行：多行写法会在 <p> 开头留下一个空格，首行被顶出一个小缩进 */}
+      {rest.map((line) => <p>{clauses(line).map((clause) => <span class="hero__clause">{clause}</span>)}</p>)}
     </div>
 
     <div class="hero__actions">
@@ -112,14 +119,24 @@ const [positioning, ...rest] = site.hero.sub;
 
   .hero__copy {
     display: grid;
-    gap: 0.4rem;
-    max-width: 32rem;
+    gap: 0.5rem;
+    /* 主句约 27 个字，40rem 刚好让它在桌面端一行放下；副句自然折成两行 */
+    max-width: 40rem;
     margin-top: 2rem;
     animation: fade-up 900ms var(--ease-out) 600ms both;
   }
 
+  .hero__copy p {
+    text-wrap: pretty;
+  }
+
+  .hero__clause {
+    display: inline-block;
+  }
+
   .hero__positioning {
     font-size: var(--fs-lead);
+    font-weight: 500;
     line-height: 1.6;
   }
 

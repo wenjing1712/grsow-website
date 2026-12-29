@@ -68,8 +68,19 @@ describe('页面结构', () => {
     }
   });
 
-  it('关于观壤：不再重复首屏口号，也没有可见标题；只保留读屏用的隐藏标题', () => {
-    const { slogan } = site.company;
+  it('首屏文案：按标点切成不可拆分的小句，渲染文本与配置逐字一致（小句之间不能多出空格）', () => {
+    const paragraphs = [...document.querySelectorAll('.hero__copy p')];
+    expect(paragraphs.map((p) => p.textContent)).toEqual(site.hero.sub);
+    for (const [index, paragraph] of paragraphs.entries()) {
+      const clauses = [...paragraph.querySelectorAll('.hero__clause')];
+      expect(clauses.length).toBeGreaterThan(1);
+      expect(clauses.map((c) => c.textContent).join('')).toBe(site.hero.sub[index]);
+      // 小句以标点结尾（最后一句以句号结尾），保证断行只发生在标点之后
+      for (const clause of clauses) expect(clause.textContent?.match(/[，。、；：！？—]$/)).not.toBeNull();
+    }
+  });
+
+  it('关于观壤：不再重复首屏口号，也没有可见标题；只保留读屏用的隐藏标题', () => {    const { slogan } = site.company;
     const heading = document.querySelector('#about h2');
     expect(heading?.textContent?.trim()).toBe(site.about.title);
     expect(heading?.classList.contains('visually-hidden')).toBe(true);
